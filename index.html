@@ -1,9 +1,11 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>My first runs</title>
-<meta name="claude:search" content="A minimal beginner running coach and tracker, like a couch-to-5K timer. A voice and a countdown on a running track say when to run and when to walk, and each part gets ticked off. A guided warm-up shows five moving stretches with a drawn figure. Three tabs, Run, Food and Plan, cover eight weeks of runs and soft, braces-friendly dinners to buy. People can pick a colour theme or their own run and walk colours.">
+<title>Hercules</title>
+<meta name="claude:search" content="Hercules is a minimal beginner running coach and tracker, like a couch-to-5K timer. A voice and a countdown on a running track say when to run and when to walk, and each part gets ticked off. A guided warm-up shows five moving stretches with a drawn figure. Three tabs, Run, Food and Plan, cover eight weeks of runs and soft, braces-friendly dinners to buy. People can pick a colour theme or their own run and walk colours.">
 <meta name="description" content="A simple run and walk timer for beginners.">
+<meta property="og:title" content="Hercules"><meta property="og:description" content="A simple run and walk timer for beginners."><meta property="og:image" content="https://hercules-sg.netlify.app/icon-512.png">
+<link rel="icon" type="image/png" href="icon-180.png"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#151515);--ink:light-dark(#1b1b1b,#f3f1ee);--soft:light-dark(#66625d,#aaa59e);--line:light-dark(#e7e4df,#33312e);--run:#f2764f;--runt:#1b1b1b;--walk:#bcd9e6;--walkt:#1b1b1b;--ease:cubic-bezier(.2,.7,.2,1)}
@@ -33,7 +35,7 @@ svg{display:block}.ic{width:24px;height:24px;fill:none;stroke:currentColor;strok
 #stage{--c:var(--walk);background:var(--walk);color:var(--walkt);min-height:min(calc(100vh - 150px),720px);display:flex;flex-direction:column;padding:16px 24px 28px;transition:background .5s,color .5s}
 #stage.run{--c:var(--run);background:var(--run);color:var(--runt)}
 .top{display:flex;align-items:center;gap:4px;width:100%;max-width:600px;margin:auto;margin-top:0;margin-bottom:0}
-.top h1{flex:1;font-size:20px;font-weight:500}.top button{width:48px;display:grid;place-items:center}
+.top img{border-radius:12px;margin-right:8px}.name{flex:1}.top h1{font-size:22px}.name p{font-size:16px;line-height:1.3}.top button{width:48px;display:grid;place-items:center}
 .track{position:relative;width:100%;max-width:440px;margin:auto}
 .track svg{width:100%}
 .mid{position:absolute;inset:14% 12%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
@@ -47,7 +49,7 @@ svg{display:block}.ic{width:24px;height:24px;fill:none;stroke:currentColor;strok
 #go span{color:var(--c);transition:color .5s}
 </style>
 <section id="stage">
-<div class="top"><h1 id="which"></h1>
+<div class="top"><img src="icon-180.png" alt="" width="48" height="48"><div class="name"><h1>Hercules</h1><p id="which"></p></div>
 <button id="sound"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500l5 4v-13l-5 4Z"/><path id="wav" d="M16 9a4.200 4.200 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/><path id="mut" d="M16.500 9.500l5 5M21.500 9.500l-5 5"/></svg></button>
 <button id="look" aria-label="Colours"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500S5.500 10 5.500 14.500a6.500 6.500 0 0 0 13 0C18.500 10 12 3.500 12 3.500ZM9 15a3 3 0 0 0 3 3"/></svg></button></div>
 <div class="track"><svg viewBox="0 0 400 300" aria-hidden="true"><g id="segs"></g><circle id="dot" r="12" fill="currentColor" stroke="var(--c)" stroke-width="5"/></svg>
