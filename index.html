@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hercules</title>
-<meta name="claude:search" content="Hercules is a minimal beginner running coach and tracker, like a couch-to-5K timer. A voice and a countdown on a running track say when to run and when to walk, and each part gets ticked off. A guided warm-up shows five moving stretches with a drawn figure. Three tabs, Run, Food and Plan, cover eight weeks of runs and soft, braces-friendly dinners to buy. People can pick a colour theme or their own run and walk colours.">
+<meta name="claude:search" content="Hercules is a minimal beginner running coach and tracker, like a couch-to-5K timer. A voice and a countdown on a running track say when to run and when to walk, and each part gets ticked off. A guided warm-up shows five moving stretches with a drawn figure. A Strength tab leads five simple moves twice a week. Food and Plan tabs cover eight weeks of runs and soft, braces-friendly dinners to buy. People can pick a colour theme or their own run and walk colours.">
 <meta name="description" content="A simple run and walk timer for beginners.">
 <meta property="og:title" content="Hercules"><meta property="og:description" content="A simple run and walk timer for beginners."><meta property="og:image" content="https://hercules-sg.netlify.app/icon-512.png">
 <link rel="icon" type="image/png" href="icon-180.png"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -72,6 +72,23 @@ svg{display:block}.ic{width:24px;height:24px;fill:none;stroke:currentColor;strok
 
 <main id="v1" class="view" role="tabpanel" aria-labelledby="n1" hidden>
 <style>
+#moves{margin:20px 0}
+#moves li{display:grid;grid-template-columns:72px minmax(0,1fr);gap:16px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+#moves svg{width:72px;height:72px}
+#moves b{display:block;font-weight:600;font-size:18px}
+#sgym{display:block;width:100%;min-height:64px;border-radius:32px;background:var(--run);color:var(--runt);font-size:22px;font-weight:600}
+#gwk{display:grid;grid-template-columns:minmax(0,1fr) 60px 60px;align-items:center;margin:28px 0 16px;text-align:center}
+#gwk h2{text-align:left;grid-row:span 2}
+</style>
+<div class="in"><h1>Strength</h1><p class="soft">Tuesday and Friday, about 8 minutes.</p>
+<ul id="moves"></ul>
+<button id="sgym">Start</button>
+<div id="gwk"><h2>This week</h2><span>Tue</span><span>Fri</span><button id="g0" class="o r" aria-label="Tuesday strength"></button><button id="g1" class="o r" aria-label="Friday strength"></button></div>
+<p class="soft">Go slowly. Stop if anything hurts.</p>
+</div></main>
+
+<main id="v2" class="view" role="tabpanel" aria-labelledby="n2" hidden>
+<style>
 #meals{margin:24px -12px 32px}
 #meals li{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;padding:12px;border-radius:14px}
 #meals .today{background:var(--walk);color:var(--walkt)}
@@ -86,7 +103,7 @@ svg{display:block}.ic{width:24px;height:24px;fill:none;stroke:currentColor;strok
 <div class="note"><h2>Braces just tightened</h2><p>Porridge, steamed egg, tau huay, yogurt. Follow your orthodontist’s list first.</p></div>
 </div></main>
 
-<main id="v2" class="view" role="tabpanel" aria-labelledby="n2" hidden>
+<main id="v3" class="view" role="tabpanel" aria-labelledby="n3" hidden>
 <style>
 #weeks{margin:20px 0 32px}
 #weeks li{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,50px);align-items:center;min-height:68px;padding:10px 0;border-top:1px solid var(--line)}
@@ -101,10 +118,10 @@ svg{display:block}.ic{width:24px;height:24px;fill:none;stroke:currentColor;strok
 
 <style>
 #nav{position:fixed;inset:auto 0 0;z-index:5;background:var(--bg);border-top:1px solid var(--line)}
-#nav div{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:480px;margin:auto}
-#nav s{position:absolute;top:-1px;left:0;width:33.333%;height:3px;transition:transform .32s var(--ease)}
+#nav div{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:520px;margin:auto}
+#nav s{position:absolute;top:-1px;left:0;width:25%;height:3px;transition:transform .32s var(--ease)}
 #nav s::after{content:"";display:block;width:40px;height:3px;margin:auto;border-radius:2px;background:var(--ink)}
-#nav button{height:71px;color:var(--soft);transition:color .2s;font-variant-numeric:tabular-nums;font-size:18px}
+#nav button{height:71px;padding:0 2px;color:var(--soft);transition:color .2s;font-variant-numeric:tabular-nums;font-size:18px}
 #nav button[aria-selected=true]{color:var(--ink);font-weight:600}
 #nav button:focus-visible{outline-offset:-6px;border-radius:12px}
 dialog{width:100%;max-width:480px;margin:auto auto 0;border:0;border-radius:24px 24px 0 0;padding:24px;background:var(--bg);color:var(--ink);animation:up .32s var(--ease)}
@@ -121,7 +138,7 @@ dialog::backdrop{background:#0006}
 .own input::-webkit-color-swatch-wrapper{padding:0}.own input::-webkit-color-swatch{border:0}
 </style>
 <nav id="nav" aria-label="Sections"><div role="tablist"><s></s>
-<button id="n0" role="tab" aria-controls="v0" aria-selected="true">Run</button><button id="n1" role="tab" aria-controls="v1" aria-selected="false">Food</button><button id="n2" role="tab" aria-controls="v2" aria-selected="false">Plan</button></div></nav>
+<button id="n0" role="tab" aria-controls="v0" aria-selected="true">Run</button><button id="n1" role="tab" aria-controls="v1" aria-selected="false">Strength</button><button id="n2" role="tab" aria-controls="v2" aria-selected="false">Food</button><button id="n3" role="tab" aria-controls="v3" aria-selected="false">Plan</button></div></nav>
 
 <dialog id="sheet" aria-labelledby="sh"><div class="dh"><h2 id="sh">Colours</h2><button id="shut">Done</button></div>
 <div id="themes"></div>
@@ -130,15 +147,16 @@ dialog::backdrop{background:#0006}
 <style>
 #st{background:var(--walk);color:var(--walkt);text-align:center;padding:16px 24px 28px;max-height:100%}
 #st .dh{text-align:left}
-#fig{width:min(100%,260px);height:auto;margin:auto;fill:none;stroke:currentColor;stroke-width:11;stroke-linecap:round;stroke-linejoin:round}
-#fig .far{opacity:.4}#fig .g{stroke-width:3;opacity:.4}
+#fig{width:min(100%,260px);height:auto;margin:auto}
+.fig{fill:none;stroke:currentColor;stroke-width:11;stroke-linecap:round;stroke-linejoin:round}
+.fig .far{opacity:.4}.fig .g{stroke-width:3;opacity:.4}
 #st h2{font-size:28px;margin-top:8px}#cue{min-height:50px;margin-top:4px}
 #sc{font-size:64px;font-weight:500;line-height:1.1;font-variant-numeric:tabular-nums}
 #st .ctl{margin-top:12px}#sgo{width:168px;height:68px;border-radius:34px;background:currentColor;font-size:23px;font-weight:600}#st .ctl #sgo{width:168px;height:68px}
 #sgo span{color:var(--walk)}
 </style>
 <dialog id="st" aria-labelledby="sn"><div class="dh"><span id="sof"></span><button id="sx">Close</button></div>
-<svg id="fig" viewBox="0 0 200 200" aria-hidden="true"></svg>
+<svg id="fig" class="fig" viewBox="0 0 200 200" aria-hidden="true"></svg>
 <h2 id="sn"></h2><p id="cue"></p><div id="sc"></div>
 <div class="ctl"><button id="sb" aria-label="Back"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6v12l-9-6ZM6 6v12"/></svg></button><button id="sgo"><span>Start</span></button><button id="sk" aria-label="Skip"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6v12l9-6ZM18 6v12"/></svg></button></div></dialog>
 
@@ -224,45 +242,65 @@ $('all').onclick=()=>{setTicks(st.map(()=>true));move(st.length)};
 let sure=0;const calm=()=>{clearTimeout(sure);sure=0;$('clear').textContent='Clear'};
 $('clear').onclick=()=>{if(!sure){$('clear').textContent='Tap again to clear';sure=setTimeout(calm,4000);return}calm();stop();setStretch(false);setTicks(st.map(()=>false));move(0)};
 
-// stretches: each figure moves through its key poses
+// guided moves: each figure passes through its key poses. p = seconds per cycle, s = seconds per move
 const setStretch=v=>{const k=key();log[k]={done:st.map((_,i)=>!!ticks()[i]),stretch:v,t:Date.now()};store('runs',log);push(k)};
-const B={n:[100,56],h:[100,106],k1:[100,145],f1:[100,182],t1:[113,182],k2:[100,145],f2:[100,182],t2:[113,182],e1:[92,80],a1:[100,102],e2:[92,80],a2:[100,102]};
-const up={k1:[130,112],f1:[124,149],t1:[137,149],e2:[112,80],a2:[128,66],e1:[82,78],a1:[74,98]},flip=p=>{const o={};for(const k in p)o[k.replace(/[12]/,c=>3-c)]=p[k];return o};
+const B={c:[103,34],n:[100,56],h:[100,106],k1:[100,145],f1:[100,182],t1:[113,182],k2:[100,145],f2:[100,182],t2:[113,182],e1:[92,80],a1:[100,102],e2:[92,80],a2:[100,102]};
+const flip=p=>{const o={};for(const k in p)o[k.replace(/[12]/,c=>3-c)]=p[k];return o},both=p=>{const o={};for(const k in p)if(k.length>1){o[k]=o[k[0]+2]=p[k]}else o[k]=p[k];return o};
+const up={k1:[130,112],f1:[124,149],t1:[137,149],e2:[112,80],a2:[128,66],e1:[82,78],a1:[74,98]};
 const kick={k1:[104,145],f1:[70,132],t1:[66,120],e2:[112,80],a2:[128,70],e1:[82,78],a1:[74,98]};
 const hold1={e2:[82,76],a2:[62,86]},an={...hold1,k1:[120,136],f1:[124,166]};
-const S=[['March on the spot','Lift your knees. Swing your arms.',[up,{},flip(up),{}],2],
-['Ankle circles','Lift one foot and circle it.',[{...an,t1:[138,158]},{...an,t1:[139,168]},{...an,t1:[132,178]},{...an,t1:[129,168]}],2,1],
-['Leg swings','Hold a wall. Swing one leg gently.',[{...hold1,k1:[118,140],f1:[138,170],t1:[150,164]},{...hold1,k1:[94,144],f1:[72,174],t1:[82,182]}],2.4,1],
-['Half squats','Sit back a little, then stand.',[{},{n:[108,80],h:[84,128],k1:[116,148],k2:[116,148],e1:[126,90],a1:[148,86],e2:[126,90],a2:[148,86]}],3],
-['Heel kicks','Kick your heels up behind you.',[kick,{},flip(kick),{}],1.4]];
-let si=0,sl=30,son=false,sla=0,sb=0,clk=0;
+const squat=[{},both({c:[111,58],n:[108,80],h:[84,128],k1:[116,148],e1:[126,90],a1:[148,86]})];
+const lie={c:[34,173],n:[54,180],k1:[132,142],f1:[142,182],t1:[155,182],e1:[72,183],a1:[92,183]};
+const S=[{n:'March on the spot',q:'Lift your knees. Swing your arms.',k:[up,{},flip(up),{}],p:2,s:30},
+{n:'Ankle circles',q:'Lift one foot and circle it.',k:[{...an,t1:[138,158]},{...an,t1:[139,168]},{...an,t1:[132,178]},{...an,t1:[129,168]}],p:2,s:30,sw:1,w:56},
+{n:'Leg swings',q:'Hold a wall. Swing one leg gently.',k:[{...hold1,k1:[118,140],f1:[138,170],t1:[150,164]},{...hold1,k1:[94,144],f1:[72,174],t1:[82,182]}],p:2.4,s:30,sw:1,w:56},
+{n:'Half squats',q:'Sit back a little, then stand.',k:squat,p:3,s:30},
+{n:'Heel kicks',q:'Kick your heels up behind you.',k:[kick,{},flip(kick),{}],p:1.4,s:30}].map((m,i)=>({...m,o:`${i+1} of 5`}));
+const G=[{n:'Half squats',r:'10 times',q:'Sit back a little, then stand.',k:squat,p:3,s:30,v:1},
+{n:'Wall push-ups',r:'8 times',q:'Lean in, then push away.',k:[both({c:[107,36],n:[102,58],h:[92,107],k1:[84,144],f1:[76,182],t1:[89,182],e1:[128,66],a1:[154,70]}),both({c:[138,47],n:[129,67],h:[108,113],k1:[92,147],f1:[76,182],t1:[89,182],e1:[136,92],a1:[154,70]})],p:3.7,s:30,w:163,v:1},
+{n:'Calf raises',r:'12 times',q:'Hold a wall. Rise onto your toes.',k:[{...hold1},{...both({c:[103,22],n:[100,44],h:[100,94],k1:[100,133],f1:[100,170],e1:[92,68],a1:[100,90]}),e2:[82,70],a2:[62,86]}],p:2.5,s:30,w:56,v:1},
+{n:'Glute bridges',r:'10 times',q:'Lie on your back. Lift your hips.',k:[both({...lie,h:[102,180]}),both({...lie,h:[98,150],k1:[138,140]})],p:3,s:30,v:1},
+{n:'Knee plank',r:'15 seconds',q:'On elbows and knees. Back straight.',k:[both({c:[160,128],n:[138,138],h:[94,161],k1:[54,181],f1:[30,168],t1:[24,157],e1:[138,182],a1:[160,182]})],p:3,s:15}];
+const GYM=[];for(const x of[1,2])G.forEach((m,i)=>{GYM.push({...m,q:m.v?m.q+' '+m.r+'.':m.q,o:`Round ${x} of 2`});if(x<2||i<4)GYM.push({n:'Rest',q:'Next: '+G[(i+1)%5].n.toLowerCase(),k:[{}],p:3,s:20,o:`Round ${x} of 2`})});
+let Q=S,fin=null,bye='',si=0,sl=30,son=false,sla=0,sb=0,clk=0;
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-function figure(){const m=S[si],K=m[2],u=still?0:clk/m[3]*K.length,i=Math.floor(u)%K.length,q=(1-Math.cos((u%1)*Math.PI))/2,p={};
+function sketch(m,u){const K=m.k,i=Math.floor(u)%K.length,q=(1-Math.cos((u%1)*Math.PI))/2,p={};
 for(const k in B){const a=K[i][k]||B[k],b=K[(i+1)%K.length][k]||B[k];p[k]=(a[0]+(b[0]-a[0])*q).toFixed(1)+' '+(a[1]+(b[1]-a[1])*q).toFixed(1)}
-const[nx,ny]=p.n.split(' ').map(Number),L=(...a)=>'M'+a.map(k=>p[k]).join('L');
-$('fig').innerHTML=`<path class="g" d="M30 190H170${m[4]?'M56 190V40':''}"/><path class="far" d="${L('n','e2','a2')}${L('h','k2','f2','t2')}"/><path d="${L('n','h','k1','f1','t1')}${L('n','e1','a1')}"/><circle cx="${nx+3}" cy="${ny-22}" r="13" fill="currentColor" stroke="none"/>`}
-function spaint(){const m=S[si];$('sof').textContent=`${si+1} of ${S.length}`;$('sn').textContent=m[0];$('cue').textContent=m[4]&&sl<=15?'Now the other leg.':m[1];$('sc').textContent=Math.ceil(sl);$('sgo').firstChild.textContent=son?'Pause':sl<30?'Resume':'Start';$('sb').disabled=si===0&&sl===30}
-const ssay=()=>{beep(520,.4);voice(S[si][0]+'. '+S[si][1])};
-function sset(i){if(i>=S.length){setStretch(true);voice('Nice. Now tap Start for your warm-up walk.');$('st').close();return}si=Math.max(0,i);sl=30;clk=0;sb=0;if(son)ssay();spaint();figure()}
-function stretch(){stop();savePos();son=false;sset(0);$('st').showModal();let pt=performance.now();const f=t=>{if(!$('st').open)return;clk+=Math.max(0,Math.min(.1,(t-pt)/1000));pt=t;if(!still)figure();requestAnimationFrame(f)};requestAnimationFrame(f)}
-setInterval(()=>{if(!son)return;const n=Date.now(),b=sl;sl-=Math.min(2,(n-sla)/1000);sla=n;if(S[si][4]&&b>15&&sl<=15){beep(660,.2);voice('Other leg')}const c=Math.ceil(sl);if(c!==sb){sb=c;if(c<=3&&c>0)beep(660,.12)}if(sl<=0)sset(si+1);else spaint()},200);
-$('pre').onclick=stretch;$('sx').onclick=()=>$('st').close();$('st').onclose=()=>{son=false;hold(false);lists();paint()};
-$('sgo').onclick=()=>{wake();son=!son;sla=Date.now();hold(son);if(son&&sl===30)ssay();spaint()};
-$('sk').onclick=()=>sset(si+1);$('sb').onclick=()=>sset(sl<27?si:si-1);
+const[cx,cy]=p.c.split(' '),L=(...a)=>'M'+a.map(k=>p[k]).join('L');
+return `<path class="g" d="M16 190H184${m.w?`M${m.w} 190V30`:''}"/><path class="far" d="${L('n','e2','a2')}${L('h','k2','f2','t2')}"/><path d="${L('n','h','k1','f1','t1')}${L('n','e1','a1')}"/><circle cx="${cx}" cy="${cy}" r="13" fill="currentColor" stroke="none"/>`}
+const figure=()=>{const m=Q[si];$('fig').innerHTML=sketch(m,still?m.k.length>1?1:0:clk/m.p*m.k.length)};
+function spaint(){const m=Q[si];$('sof').textContent=m.o;$('sn').textContent=m.n;$('cue').textContent=m.sw&&sl<=m.s/2?'Now the other leg.':m.q;$('sc').textContent=Math.ceil(sl);$('sgo').firstChild.textContent=son?'Pause':sl<m.s||si?'Resume':'Start';$('sb').disabled=si===0&&sl===m.s}
+const ssay=()=>{beep(Q[si].n==='Rest'?440:520,.4);voice(Q[si].n+'. '+Q[si].q)};
+function sset(i){if(i>=Q.length){fin();voice(bye);$('st').close();return}si=Math.max(0,i);sl=Q[si].s;clk=0;sb=0;if(son)ssay();spaint();figure()}
+function guide(list,done,words){stop();savePos();paint();Q=list;fin=done;bye=words;son=false;sset(0);$('st').showModal();let pt=performance.now();const f=t=>{if(!$('st').open)return;clk+=Math.max(0,Math.min(.1,(t-pt)/1000));pt=t;if(!still)figure();requestAnimationFrame(f)};requestAnimationFrame(f)}
+const stretch=()=>guide(S,()=>setStretch(true),'Nice. Now tap Start for your warm-up walk.');
+setInterval(()=>{if(!son)return;const n=Date.now(),b=sl,m=Q[si];sl-=Math.min(2,(n-sla)/1000);sla=n;if(m.sw&&b>m.s/2&&sl<=m.s/2){beep(660,.2);voice('Other leg')}const c=Math.ceil(sl);if(c!==sb){sb=c;if(c<=3&&c>0)beep(660,.12)}if(sl<=0)sset(si+1);else spaint()},200);
+$('pre').onclick=stretch;$('sx').onclick=()=>$('st').close();$('st').onclose=()=>{son=false;hold(false);lists();paint();gym()};
+$('sgo').onclick=()=>{wake();son=!son;sla=Date.now();hold(son);if(son&&sl===Q[si].s)ssay();spaint()};
+$('sk').onclick=()=>sset(si+1);$('sb').onclick=()=>sset(sl<Q[si].s-3?si:si-1);
 
-const pos=[0,0,0];
-function go(i){if(i===tab)return;pos[tab]=scrollY;$('v'+i).style.setProperty('--from',i>tab?'48px':'-48px');tab=i;for(let j=0;j<3;j++){$('v'+j).hidden=j!==i;$('n'+j).setAttribute('aria-selected',j===i);$('n'+j).tabIndex=j===i?0:-1}
+// strength ticks start fresh each Monday
+const gkey=()=>{const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);return 'g'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function gym(){const t=log[gkey()]?.done||[];for(const i of[0,1]){$('g'+i).innerHTML=TICK;$('g'+i).setAttribute('aria-pressed',!!t[i])}}
+function gset(i,v){const k=gkey(),t=[0,1].map(j=>!!log[k]?.done?.[j]);t[i]=v;log[k]={done:t,t:Date.now()};store('runs',log);push(k);gym()}
+for(const i of[0,1])$('g'+i).onclick=()=>gset(i,!log[gkey()]?.done?.[i]);
+$('sgym').onclick=()=>guide(GYM,()=>{const t=log[gkey()]?.done||[],d=(new Date().getDay()+6)%7;gset(t[0]||(d>=4&&!t[1])?1:0,true)},'Well done. Strength is finished.');
+$('moves').innerHTML=G.map(m=>`<li><svg class="fig" viewBox="0 0 200 200" aria-hidden="true">${sketch(m,m.k.length>1?1:0)}</svg><div><b>${m.n}</b><span class="soft">${m.r}</span></div></li>`).join('');
+gym();document.addEventListener('visibilitychange',gym);
+
+const pos=[0,0,0,0];
+function go(i){if(i===tab)return;pos[tab]=scrollY;$('v'+i).style.setProperty('--from',i>tab?'48px':'-48px');tab=i;for(let j=0;j<4;j++){$('v'+j).hidden=j!==i;$('n'+j).setAttribute('aria-selected',j===i);$('n'+j).tabIndex=j===i?0:-1}
 document.querySelector('#nav s').style.transform=`translateX(${i*100}%)`;scrollTo(0,pos[i]);paint()}
-for(let j=0;j<3;j++){$('n'+j).tabIndex=j?-1:0;$('n'+j).onclick=()=>go(j);$('n'+j).onkeydown=e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){const k=(j+d+3)%3;go(k);$('n'+k).focus()}}}
+for(let j=0;j<4;j++){$('n'+j).tabIndex=j?-1:0;$('n'+j).onclick=()=>go(j);$('n'+j).onkeydown=e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){const k=(j+d+4)%4;go(k);$('n'+k).focus()}}}
 $('weeks').onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;open(+b.dataset.w,+b.dataset.d);pos[0]=0;go(0)};
 
 dress();snd();meals();const p=load('pos');if(p&&W[p.week]&&D[p.day])open(p.week,p.day,p);else open(...firstOpen());
 (async()=>{try{const[db,user]=await Promise.all([window.claude?.use('db'),window.claude?.use('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;
 const snap=await db.collection('data/users/'+id).get(),seen={};
-for(const d of snap.docs){const v=d.data();if(!/^w[1-8]r[1-3]$/.test(d.id)||!Array.isArray(v.done))continue;seen[d.id]=v.t||0;if((v.t||0)>(log[d.id]?.t||0))log[d.id]={done:v.done.map(Boolean),stretch:!!v.stretch,t:v.t}}
+for(const d of snap.docs){const v=d.data();if(!/^(w[1-8]r[1-3]|g\d{4}-\d\d-\d\d)$/.test(d.id)||!Array.isArray(v.done))continue;seen[d.id]=v.t||0;if((v.t||0)>(log[d.id]?.t||0))log[d.id]={done:v.done.map(Boolean),stretch:!!v.stretch,t:v.t}}
 remote={doc:k=>db.doc('data/users/'+id+'/'+k)};store('runs',log);
 for(const k in log)if((log[k].t||0)>(seen[k]||0))push(k);
-if(!p&&!on&&at===0&&left===st[0].s)open(...firstOpen());else{lists();paint()}}catch{}})();
+if(!p&&!on&&at===0&&left===st[0].s)open(...firstOpen());else{lists();paint()}gym()}catch{}})();
 }
 </script>
 </body></html>
