@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My first runs</title>
+<meta name="claude:search" content="A minimal beginner running coach and tracker, like a couch-to-5K timer. A voice and a countdown on a running track say when to run and when to walk, and each part gets ticked off. A guided warm-up shows five moving stretches with a drawn figure. Three tabs, Run, Food and Plan, cover eight weeks of runs and soft, braces-friendly dinners to buy. People can pick a colour theme or their own run and walk colours.">
+<meta name="description" content="A simple run and walk timer for beginners.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#151515);--ink:light-dark(#1b1b1b,#f3f1ee);--soft:light-dark(#66625d,#aaa59e);--line:light-dark(#e7e4df,#33312e);--run:#f2764f;--runt:#1b1b1b;--walk:#bcd9e6;--walkt:#1b1b1b;--ease:cubic-bezier(.2,.7,.2,1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;padding-bottom:72px;background:var(--bg);color:var(--ink);font:17px/1.45 Gabarito,ui-rounded,system-ui,sans-serif;overflow-x:clip}
+h1,h2,p,ul{margin:0;padding:0}ul{list-style:none}h1,h2{font-weight:600;line-height:1.1}h1{font-size:36px}h2{font-size:22px}
+button{font:inherit;font-weight:500;line-height:1.2;color:inherit;background:none;border:0;min-height:48px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+svg{display:block}.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.in{max-width:600px;margin:auto;padding:36px 24px}
+.soft{color:var(--soft)}
+.view[hidden]{display:none}.view{animation:slide .32s var(--ease)}
+@keyframes slide{from{opacity:0;transform:translateX(var(--from,0))}}
+.o{width:48px;height:48px;padding:0;display:grid;place-items:center;justify-self:center}
+.o i{width:32px;height:32px;border:2px solid var(--line);border-radius:50%;display:grid;place-items:center;transition:background .2s,border-color .2s}
+.o svg{width:18px;height:18px;opacity:0;stroke-width:3}
+.o[aria-pressed=true] svg{opacity:1}
+.o[aria-pressed=true] i{background:var(--walk);color:var(--walkt);border-color:var(--walk)}
+.o.r[aria-pressed=true] i{background:var(--run);color:var(--runt);border-color:var(--run)}
+.o.now i{border-color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<main id="v0" class="view" role="tabpanel" aria-labelledby="n0">
+<style>
+#stage{--c:var(--walk);background:var(--walk);color:var(--walkt);min-height:min(calc(100vh - 150px),720px);display:flex;flex-direction:column;padding:16px 24px 28px;transition:background .5s,color .5s}
+#stage.run{--c:var(--run);background:var(--run);color:var(--runt)}
+.top{display:flex;align-items:center;gap:4px;width:100%;max-width:600px;margin:auto;margin-top:0;margin-bottom:0}
+.top h1{flex:1;font-size:20px;font-weight:500}.top button{width:48px;display:grid;place-items:center}
+.track{position:relative;width:100%;max-width:440px;margin:auto}
+.track svg{width:100%}
+.mid{position:absolute;inset:14% 12%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+#say{font-size:28px;font-weight:600;line-height:1.1}
+#clock{font-size:clamp(76px,23vw,112px);font-weight:500;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.ctl{display:flex;justify-content:center;align-items:center;gap:20px}
+.ctl button{width:56px;height:56px;display:grid;place-items:center}
+.ctl button:disabled{opacity:.3;cursor:default}
+.ctl #go{width:168px;height:68px;border-radius:34px;background:currentColor;font-size:23px;font-weight:600}
+#pre{align-self:center;margin-top:8px;text-decoration:underline;text-underline-offset:5px}
+#go span{color:var(--c);transition:color .5s}
+</style>
+<section id="stage">
+<div class="top"><h1 id="which"></h1>
+<button id="sound"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500l5 4v-13l-5 4Z"/><path id="wav" d="M16 9a4.200 4.200 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/><path id="mut" d="M16.500 9.500l5 5M21.500 9.500l-5 5"/></svg></button>
+<button id="look" aria-label="Colours"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500S5.500 10 5.500 14.500a6.500 6.500 0 0 0 13 0C18.500 10 12 3.500 12 3.500ZM9 15a3 3 0 0 0 3 3"/></svg></button></div>
+<div class="track"><svg viewBox="0 0 400 300" aria-hidden="true"><g id="segs"></g><circle id="dot" r="12" fill="currentColor" stroke="var(--c)" stroke-width="5"/></svg>
+<div class="mid"><div id="say" aria-live="polite"></div><div id="clock"></div><div id="next"></div></div></div>
+<div class="ctl"><button id="back" aria-label="Back"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6v12l-9-6ZM6 6v12"/></svg></button><button id="go"><span>Start</span></button><button id="skip" aria-label="Skip"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6v12l9-6ZM18 6v12"/></svg></button></div>
+<button id="pre">Stretch first</button>
+</section>
+<style>
+#list li{display:grid;grid-template-columns:minmax(0,1fr) 88px 88px;align-items:center;min-height:56px;border-top:1px solid var(--line)}
+#list li.h{border:0;min-height:40px;align-items:end;padding-bottom:8px;text-align:center;font-weight:500}
+#list li.h h2{text-align:left}
+#lab{padding:0;text-align:left;text-decoration:underline;text-underline-offset:5px;text-decoration-color:var(--soft);font-weight:400}
+#list .c3{grid-column:3}
+.acts{display:flex;gap:24px;margin-top:8px}.acts button{text-decoration:underline;text-underline-offset:5px;text-decoration-color:var(--line);padding:0}
+</style>
+<div class="in"><ul id="list"></ul>
+<div class="acts"><button id="all">Tick all</button><button id="clear">Clear</button></div>
+<p class="soft" id="saved" role="status">Keep your screen on while you run.</p></div>
+</main>
+
+<main id="v1" class="view" role="tabpanel" aria-labelledby="n1" hidden>
+<style>
+#meals{margin:24px -12px 32px}
+#meals li{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;padding:12px;border-radius:14px}
+#meals .today{background:var(--walk);color:var(--walkt)}
+#meals b{font-weight:600;font-size:18px}#meals span{display:block;color:var(--soft);font-size:16px}#meals .today span{color:inherit}
+.note{border-top:1px solid var(--line);padding:16px 0}.note p{margin-top:4px}
+</style>
+<div class="in"><h1>Food</h1><p class="soft">Buy and eat. Soft enough for braces.</p>
+<ul id="meals"></ul>
+<div class="note"><h2>Snack once or twice a day</h2><p>Banana, yogurt, soft bread, soft egg sandwich, milk, soy milk, tau huay.</p></div>
+<div class="note"><h2>Before a run</h2><p>Banana or soft bread, an hour ahead. Dinner after.</p></div>
+<div class="note"><h2>Avoid with braces</h2><p>Nuts, cereal bars, popcorn, ice, hard or sticky sweets, crispy fried food, meat on the bone, whole raw apples or carrots.</p></div>
+<div class="note"><h2>Braces just tightened</h2><p>Porridge, steamed egg, tau huay, yogurt. Follow your orthodontist’s list first.</p></div>
+</div></main>
+
+<main id="v2" class="view" role="tabpanel" aria-labelledby="n2" hidden>
+<style>
+#weeks{margin:20px 0 32px}
+#weeks li{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,50px);align-items:center;min-height:68px;padding:10px 0;border-top:1px solid var(--line)}
+#weeks li.h{min-height:36px;border:0;text-align:center;color:var(--soft)}
+#weeks b{font-weight:600;display:block}#weeks span{font-size:16px;color:var(--soft)}
+#tips li{padding:4px 0}
+</style>
+<div class="in"><h1>Plan</h1><p class="soft" id="count"></p>
+<ul id="weeks"></ul>
+<ul id="tips"><li>Go slow enough to talk.</li><li>Too hard? Repeat the week.</li><li>Chest pain or feeling faint? Stop. If it doesn’t pass, get medical help.</li></ul>
+</div></main>
+
+<style>
+#nav{position:fixed;inset:auto 0 0;z-index:5;background:var(--bg);border-top:1px solid var(--line)}
+#nav div{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:480px;margin:auto}
+#nav s{position:absolute;top:-1px;left:0;width:33.333%;height:3px;transition:transform .32s var(--ease)}
+#nav s::after{content:"";display:block;width:40px;height:3px;margin:auto;border-radius:2px;background:var(--ink)}
+#nav button{height:71px;color:var(--soft);transition:color .2s;font-variant-numeric:tabular-nums;font-size:18px}
+#nav button[aria-selected=true]{color:var(--ink);font-weight:600}
+#nav button:focus-visible{outline-offset:-6px;border-radius:12px}
+dialog{width:100%;max-width:480px;margin:auto auto 0;border:0;border-radius:24px 24px 0 0;padding:24px;background:var(--bg);color:var(--ink);animation:up .32s var(--ease)}
+dialog::backdrop{background:#0006}
+@keyframes up{from{transform:translateY(100%)}}
+.dh{display:flex;justify-content:space-between;align-items:center}
+#themes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0 20px}
+#themes button{padding:0 0 4px;font-size:16px}
+#themes i{display:block;height:56px;border-radius:14px;margin-bottom:6px;outline-offset:3px}
+#themes [aria-pressed=true] i{outline:2px solid var(--ink)}
+.own{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.own label{display:flex;align-items:center;gap:12px;min-height:48px}
+.own input{width:52px;height:44px;padding:0;border:1px solid var(--line);border-radius:12px;background:none;cursor:pointer;overflow:hidden}
+.own input::-webkit-color-swatch-wrapper{padding:0}.own input::-webkit-color-swatch{border:0}
+</style>
+<nav id="nav" aria-label="Sections"><div role="tablist"><s></s>
+<button id="n0" role="tab" aria-controls="v0" aria-selected="true">Run</button><button id="n1" role="tab" aria-controls="v1" aria-selected="false">Food</button><button id="n2" role="tab" aria-controls="v2" aria-selected="false">Plan</button></div></nav>
+
+<dialog id="sheet" aria-labelledby="sh"><div class="dh"><h2 id="sh">Colours</h2><button id="shut">Done</button></div>
+<div id="themes"></div>
+<div class="own"><label><input type="color" id="crun">Run</label><label><input type="color" id="cwalk">Walk</label></div></dialog>
+
+<style>
+#st{background:var(--walk);color:var(--walkt);text-align:center;padding:16px 24px 28px;max-height:100%}
+#st .dh{text-align:left}
+#fig{width:min(100%,260px);height:auto;margin:auto;fill:none;stroke:currentColor;stroke-width:11;stroke-linecap:round;stroke-linejoin:round}
+#fig .far{opacity:.4}#fig .g{stroke-width:3;opacity:.4}
+#st h2{font-size:28px;margin-top:8px}#cue{min-height:50px;margin-top:4px}
+#sc{font-size:64px;font-weight:500;line-height:1.1;font-variant-numeric:tabular-nums}
+#st .ctl{margin-top:12px}#sgo{width:168px;height:68px;border-radius:34px;background:currentColor;font-size:23px;font-weight:600}#st .ctl #sgo{width:168px;height:68px}
+#sgo span{color:var(--walk)}
+</style>
+<dialog id="st" aria-labelledby="sn"><div class="dh"><span id="sof"></span><button id="sx">Close</button></div>
+<svg id="fig" viewBox="0 0 200 200" aria-hidden="true"></svg>
+<h2 id="sn"></h2><p id="cue"></p><div id="sc"></div>
+<div class="ctl"><button id="sb" aria-label="Back"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6v12l-9-6ZM6 6v12"/></svg></button><button id="sgo"><span>Start</span></button><button id="sk" aria-label="Skip"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6v12l9-6ZM18 6v12"/></svg></button></div></dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const W=[[60,120,7],[60,90,8],[120,120,5],[180,120,4],[300,120,3],[480,120,2],[600,60,2],[1200,0,1]],D=['Mon','Wed','Sat'];
+const T=[['Sunrise','#f2764f','#bcd9e6'],['Forest','#2f6b4f','#e3e6b9'],['Ocean','#0f5c7a','#f3dca3'],['Berry','#cf3f6d','#cdd6f1'],['Plum','#6a3d7c','#f2cdae'],['Mono','#222222','#e4e2dd']];
+const M=[['Mon','Steamed chicken rice','Boneless, with soft-cooked greens',1],['Tue','Yong tau foo noodle soup','Tofu, fish paste, soft vegetables. Nothing fried'],['Wed','Cai fan','Rice, steamed egg or tofu, two soft vegetables',1],['Thu','Sliced fish soup and rice','Or fish porridge'],['Fri','Salmon or tofu rice bowl','No crunchy toppings or seaweed'],['Sat','Minced meat noodles or rice','With egg and cooked vegetables',1],['Sun','Anything soft you like','']];
+const TICK='<i><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i>';
+const short=s=>s%60?s/60+' min':s/60+' min';
+const voiceDur=s=>{const m=Math.floor(s/60),r=s%60;return m+(m===1?' minute':' minutes')+(r?' '+r+' seconds':'')};
+const mk=w=>{const[r,k,n]=W[w],a=[{k:'walk',n:'Warm-up',s:300}];for(let i=1;i<=n;i++){a.push({k:'run',r:i,s:r});if(k)a.push({k:'walk',r:i,s:k})}a.push({k:'walk',n:'Cool-down',s:300});return a};
+const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
+let log=load('runs')||{},week=0,day=0,st=[],at=0,left=0,on=false,last=0,beat=0,sound=load('sound')!==false,ac,lock,remote=null,tab=0;
+const key=(w=week,d=day)=>`w${w+1}r${d+1}`,ticks=(w=week,d=day)=>log[key(w,d)]?.done||[];
+const full=(w,d)=>{const t=ticks(w,d);return mk(w).every((_,i)=>t[i])};
+
+// colours
+let look=load('look');if(!look||!/^#[0-9a-f]{6}$/i.test(look.run)||!/^#[0-9a-f]{6}$/i.test(look.walk))look={run:T[0][1],walk:T[0][2]};
+const lum=h=>{const c=[1,3,5].map(i=>{const v=parseInt(h.slice(i,i+2),16)/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+const on2=h=>{const l=lum(h);return 1.05/(l+.05)>(l+.05)/(lum('#1b1b1b')+.05)?'#ffffff':'#1b1b1b'};
+function dress(){const r=document.documentElement.style;for(const k of['run','walk']){r.setProperty('--'+k,look[k]);r.setProperty('--'+k+'t',on2(look[k]));$('c'+k).value=look[k]}
+$('themes').innerHTML=T.map(([n,a,b],i)=>`<button data-i="${i}" id="th${i}" aria-pressed="${a===look.run&&b===look.walk}"><i style="background:linear-gradient(90deg,${a} 50%,${b} 50%)"></i>${n}</button>`).join('')}
+$('themes').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const t=T[b.dataset.i];look={run:t[1],walk:t[2]};store('look',look);dress();$(b.id).focus()};
+for(const k of['run','walk'])$('c'+k).oninput=e=>{look[k]=e.target.value;store('look',look);dress()};
+$('look').onclick=()=>$('sheet').showModal();$('shut').onclick=()=>$('sheet').close();$('sheet').onclick=e=>{if(e.target===$('sheet')){const r=$('sheet').getBoundingClientRect();if(e.clientY<r.top||e.clientX<r.left||e.clientX>r.right)$('sheet').close()}};
+
+// saving: on this device, plus a private online copy where the page offers one
+let chain=Promise.resolve();
+function push(k){if(!remote)return;chain=chain.then(()=>remote.doc(k).set(log[k])).catch(()=>{$('saved').textContent='Saved on this device only.'})}
+function setTicks(t){const k=key();log[k]={done:t.map(Boolean),stretch:!!log[k]?.stretch,t:Date.now()};if(!store('runs',log)&&!remote)$('saved').textContent='Your ticks could not be saved here.';push(k)}
+function mark(i,v){const t=st.map((_,j)=>!!ticks()[j]);t[i]=v;setTicks(t)}
+const savePos=()=>store('pos',{week,day,at,left});
+
+function beep(f,d){if(!sound||!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.35,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch{}}
+function voice(t){if(!sound)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en';speechSynthesis.speak(u)}catch{}}
+function wake(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}}
+async function hold(v){try{if(v)lock=await navigator.wakeLock.request('screen');else{await lock?.release();lock=null}}catch{}}
+function announce(){const s=st[at];if(!s){voice('Well done. You finished today’s run.');beep(880,.8);return}beep(s.k==='run'?880:520,.5);try{navigator.vibrate?.(s.k==='run'?[200,100,200]:400)}catch{}voice((s.k==='run'?'Run':'Walk')+' for '+voiceDur(s.s))}
+
+// track
+const P='M130 30H270A120 120 0 0 1 270 270H130A120 120 0 0 1 130 30Z';
+function track(){const S=st.reduce((a,s)=>a+s.s,0);let o=0,a='',b='';for(const s of st){const g=Math.min(14,s.s*.25),c=`d="${P}" pathLength="${S}" fill="none" stroke="currentColor" stroke-width="${s.k==='run'?22:6}"`;a+=`<path ${c} stroke-opacity=".22" stroke-dasharray="0 ${o} ${s.s-g} ${S}"/>`;b+=`<path class="fill" ${c} data-o="${o}"/>`;o+=s.s}$('segs').innerHTML=a+b}
+function paint(){const s=st[at],S=st.reduce((a,x)=>a+x.s,0),c=Math.max(0,Math.ceil(left)),run=s?.k==='run',all=full(week,day);
+if(tab===0){let o=0;document.querySelectorAll('.fill').forEach((p,i)=>{const x=st[i],g=Math.min(14,x.s*.25),v=Math.min(x.s-g,i<at?x.s:i===at?x.s-left:0);if(i<at)o+=x.s;p.style.display=v>0?'':'none';p.setAttribute('stroke-dasharray',`0 ${p.dataset.o} ${Math.max(0,v)} ${S}`)});
+if(s)o+=s.s-left;const q=document.querySelector('#segs path'),pt=q.getPointAtLength(q.getTotalLength()*Math.min(1,o/S));$('dot').setAttribute('cx',pt.x);$('dot').setAttribute('cy',pt.y)}
+$('stage').className=run?'run':'';$('clock').textContent=s?Math.floor(c/60)+':'+String(c%60).padStart(2,'0'):'Done';
+const say=s?(run?'Run':s.n||'Walk'):all?'Well done':'The end';if($('say').textContent!==say)$('say').textContent=say;
+const n=st[at+1];$('next').textContent=s&&n?`then ${n.k} ${short(n.s)}`:s?'last one':all?'':'tick what you did';
+$('go').firstChild.textContent=on?'Pause':!s?'Next run':at===0&&left===s.s?'Start':'Resume';
+$('n0').textContent=on&&tab&&s?(run?'Run ':'Walk ')+$('clock').textContent:'Run';
+$('back').disabled=at===0&&left===st[0].s;$('skip').disabled=!s;$('pre').style.visibility=!on&&at===0&&s&&left===s.s?'visible':'hidden';$('pre').textContent=log[key()]?.stretch?'Stretch again':'Stretch first'}
+
+function lists(){const t=ticks(),f=document.activeElement?.id,[r,k]=W[week];
+const b=(i,c='')=>`<button id="t${i}" class="o ${st[i].k==='run'?'r':''} ${i===at?'now':''} ${c}" data-i="${i}" aria-pressed="${!!t[i]}" aria-label="${st[i].n||(st[i].k==='run'?'Run ':'Walk ')+st[i].r}">${TICK}</button>`;
+let h=`<li class="h"><h2>Today</h2><span>Run<br>${short(r)}</span><span>Walk${k?'<br>'+short(k):''}</span></li>`;
+h+=`<li><button id="lab">Stretch, 5 moves</button><button id="tst" class="o c3" aria-pressed="${!!log[key()]?.stretch}" aria-label="Stretch">${TICK}</button></li>`;
+for(let i=0;i<st.length;){const s=st[i];if(s.n){h+=`<li><span>${s.n}, 5 min</span>${b(i,'c3')}</li>`;i++}else if(!k){h+=`<li><span>Main run</span>${b(i)}</li>`;i++}else{h+=`<li><span>${s.r}</span>${b(i)}${b(i+1)}</li>`;i+=2}}
+$('list').innerHTML=h;let c=0;
+$('weeks').innerHTML='<li class="h"><span></span>'+D.map(d=>`<span>${d}</span>`).join('')+'</li>'+W.map(([r,k,n],w)=>`<li><div><b>Week ${w+1}</b><span>${k?`Run ${r/60}, walk ${k/60} min<br>${n} times`:`Run ${r/60} min`}</span></div>${D.map((d,i)=>{const x=full(w,i);c+=x;return `<button id="d${w}-${i}" class="o r ${w===week&&i===day?'now':''}" data-w="${w}" data-d="${i}" aria-pressed="${x}" aria-label="Open week ${w+1} ${d}">${TICK}</button>`}).join('')}</li>`).join('');
+$('count').textContent=`${c} of 24 done. Tap a circle to open that run.`;if(/^[td]\d/.test(f||''))$(f)?.focus({preventScroll:true})}
+function draw(){$('which').textContent=`Week ${week+1}, ${D[day]}`;track();lists();paint()}
+function stop(){on=false;hold(false)}
+function open(w,d,p){stop();week=w;day=d;st=mk(w);const t=ticks();at=st.findIndex((_,i)=>!t[i]);if(at<0)at=st.length;left=st[at]?.s||0;if(p&&p.at>=0&&p.at<=st.length){at=p.at;left=st[at]?Math.min(st[at].s,Math.max(1,+p.left||st[at].s)):0}savePos();draw()}
+function firstOpen(){for(let w=0;w<8;w++)for(let d=0;d<3;d++)if(!full(w,d))return[w,d];return[7,2]}
+function move(i){at=Math.max(0,Math.min(st.length,i));left=st[at]?.s||0;if(!st[at])stop();savePos();lists();paint()}
+function tick(){if(!on)return;const now=Date.now(),dt=(now-last)/1000;last=now;if(dt>2700){stop();paint();return}
+left-=dt;let ch=false;while(on&&left<=0){const over=left;mark(at,true);at++;ch=true;if(!st[at]){left=0;stop()}else left=st[at].s+over}
+if(ch){lists();announce();savePos()}const c=Math.ceil(left);if(c!==beat){beat=c;if(on&&c<=3&&c>0)beep(660,.12);if(c%5===0)savePos()}paint()}
+setInterval(tick,200);
+
+const meals=()=>{const n=(new Date().getDay()+6)%7;$('meals').innerHTML=M.map((m,i)=>`<li class="${i===n?'today':''}"${i===n?' aria-current="date"':''}><b>${m[0]}</b><div><b>${m[1]}</b>${m[2]?`<span>${m[2]}</span>`:''}</div></li>`).join('')};
+document.addEventListener('visibilitychange',()=>{meals();if(!document.hidden){tick();if(on)hold(true)}});
+
+$('go').onclick=()=>{wake();if(on){tick();stop();savePos();paint();return}if(!st[at]){open(...firstOpen());return}on=true;last=Date.now();hold(true);announce();paint()};
+$('skip').onclick=()=>{move(at+1);if(on)announce()};
+$('back').onclick=()=>{const s=st[at];move(s&&s.s-left>3?at:at-1);if(on)announce()};
+const snd=()=>{$('sound').setAttribute('aria-label','Sound');$('sound').setAttribute('aria-pressed',sound);$('wav').style.display=sound?'':'none';$('mut').style.display=sound?'none':''};
+$('sound').onclick=()=>{sound=!sound;store('sound',sound);if(sound){wake();beep(880,.4);voice('Sound on')}else try{speechSynthesis.cancel()}catch{}snd()};
+$('list').onclick=e=>{if(e.target.closest('#lab')){stretch();return}if(e.target.closest('#tst')){setStretch(!log[key()]?.stretch);lists();$('tst').focus();paint();return}const b=e.target.closest('[data-i]');if(!b)return;mark(+b.dataset.i,!ticks()[b.dataset.i]);lists();paint()};
+$('all').onclick=()=>{setTicks(st.map(()=>true));move(st.length)};
+let sure=0;const calm=()=>{clearTimeout(sure);sure=0;$('clear').textContent='Clear'};
+$('clear').onclick=()=>{if(!sure){$('clear').textContent='Tap again to clear';sure=setTimeout(calm,4000);return}calm();stop();setStretch(false);setTicks(st.map(()=>false));move(0)};
+
+// stretches: each figure moves through its key poses
+const setStretch=v=>{const k=key();log[k]={done:st.map((_,i)=>!!ticks()[i]),stretch:v,t:Date.now()};store('runs',log);push(k)};
+const B={n:[100,56],h:[100,106],k1:[100,145],f1:[100,182],t1:[113,182],k2:[100,145],f2:[100,182],t2:[113,182],e1:[92,80],a1:[100,102],e2:[92,80],a2:[100,102]};
+const up={k1:[130,112],f1:[124,149],t1:[137,149],e2:[112,80],a2:[128,66],e1:[82,78],a1:[74,98]},flip=p=>{const o={};for(const k in p)o[k.replace(/[12]/,c=>3-c)]=p[k];return o};
+const kick={k1:[104,145],f1:[70,132],t1:[66,120],e2:[112,80],a2:[128,70],e1:[82,78],a1:[74,98]};
+const hold1={e2:[82,76],a2:[62,86]},an={...hold1,k1:[120,136],f1:[124,166]};
+const S=[['March on the spot','Lift your knees. Swing your arms.',[up,{},flip(up),{}],2],
+['Ankle circles','Lift one foot and circle it.',[{...an,t1:[138,158]},{...an,t1:[139,168]},{...an,t1:[132,178]},{...an,t1:[129,168]}],2,1],
+['Leg swings','Hold a wall. Swing one leg gently.',[{...hold1,k1:[118,140],f1:[138,170],t1:[150,164]},{...hold1,k1:[94,144],f1:[72,174],t1:[82,182]}],2.4,1],
+['Half squats','Sit back a little, then stand.',[{},{n:[108,80],h:[84,128],k1:[116,148],k2:[116,148],e1:[126,90],a1:[148,86],e2:[126,90],a2:[148,86]}],3],
+['Heel kicks','Kick your heels up behind you.',[kick,{},flip(kick),{}],1.4]];
+let si=0,sl=30,son=false,sla=0,sb=0,clk=0;
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function figure(){const m=S[si],K=m[2],u=still?0:clk/m[3]*K.length,i=Math.floor(u)%K.length,q=(1-Math.cos((u%1)*Math.PI))/2,p={};
+for(const k in B){const a=K[i][k]||B[k],b=K[(i+1)%K.length][k]||B[k];p[k]=(a[0]+(b[0]-a[0])*q).toFixed(1)+' '+(a[1]+(b[1]-a[1])*q).toFixed(1)}
+const[nx,ny]=p.n.split(' ').map(Number),L=(...a)=>'M'+a.map(k=>p[k]).join('L');
+$('fig').innerHTML=`<path class="g" d="M30 190H170${m[4]?'M56 190V40':''}"/><path class="far" d="${L('n','e2','a2')}${L('h','k2','f2','t2')}"/><path d="${L('n','h','k1','f1','t1')}${L('n','e1','a1')}"/><circle cx="${nx+3}" cy="${ny-22}" r="13" fill="currentColor" stroke="none"/>`}
+function spaint(){const m=S[si];$('sof').textContent=`${si+1} of ${S.length}`;$('sn').textContent=m[0];$('cue').textContent=m[4]&&sl<=15?'Now the other leg.':m[1];$('sc').textContent=Math.ceil(sl);$('sgo').firstChild.textContent=son?'Pause':sl<30?'Resume':'Start';$('sb').disabled=si===0&&sl===30}
+const ssay=()=>{beep(520,.4);voice(S[si][0]+'. '+S[si][1])};
+function sset(i){if(i>=S.length){setStretch(true);voice('Nice. Now tap Start for your warm-up walk.');$('st').close();return}si=Math.max(0,i);sl=30;clk=0;sb=0;if(son)ssay();spaint();figure()}
+function stretch(){stop();savePos();son=false;sset(0);$('st').showModal();let pt=performance.now();const f=t=>{if(!$('st').open)return;clk+=Math.max(0,Math.min(.1,(t-pt)/1000));pt=t;if(!still)figure();requestAnimationFrame(f)};requestAnimationFrame(f)}
+setInterval(()=>{if(!son)return;const n=Date.now(),b=sl;sl-=Math.min(2,(n-sla)/1000);sla=n;if(S[si][4]&&b>15&&sl<=15){beep(660,.2);voice('Other leg')}const c=Math.ceil(sl);if(c!==sb){sb=c;if(c<=3&&c>0)beep(660,.12)}if(sl<=0)sset(si+1);else spaint()},200);
+$('pre').onclick=stretch;$('sx').onclick=()=>$('st').close();$('st').onclose=()=>{son=false;hold(false);lists();paint()};
+$('sgo').onclick=()=>{wake();son=!son;sla=Date.now();hold(son);if(son&&sl===30)ssay();spaint()};
+$('sk').onclick=()=>sset(si+1);$('sb').onclick=()=>sset(sl<27?si:si-1);
+
+const pos=[0,0,0];
+function go(i){if(i===tab)return;pos[tab]=scrollY;$('v'+i).style.setProperty('--from',i>tab?'48px':'-48px');tab=i;for(let j=0;j<3;j++){$('v'+j).hidden=j!==i;$('n'+j).setAttribute('aria-selected',j===i);$('n'+j).tabIndex=j===i?0:-1}
+document.querySelector('#nav s').style.transform=`translateX(${i*100}%)`;scrollTo(0,pos[i]);paint()}
+for(let j=0;j<3;j++){$('n'+j).tabIndex=j?-1:0;$('n'+j).onclick=()=>go(j);$('n'+j).onkeydown=e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){const k=(j+d+3)%3;go(k);$('n'+k).focus()}}}
+$('weeks').onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;open(+b.dataset.w,+b.dataset.d);pos[0]=0;go(0)};
+
+dress();snd();meals();const p=load('pos');if(p&&W[p.week]&&D[p.day])open(p.week,p.day,p);else open(...firstOpen());
+(async()=>{try{const[db,user]=await Promise.all([window.claude?.use('db'),window.claude?.use('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;
+const snap=await db.collection('data/users/'+id).get(),seen={};
+for(const d of snap.docs){const v=d.data();if(!/^w[1-8]r[1-3]$/.test(d.id)||!Array.isArray(v.done))continue;seen[d.id]=v.t||0;if((v.t||0)>(log[d.id]?.t||0))log[d.id]={done:v.done.map(Boolean),stretch:!!v.stretch,t:v.t}}
+remote={doc:k=>db.doc('data/users/'+id+'/'+k)};store('runs',log);
+for(const k in log)if((log[k].t||0)>(seen[k]||0))push(k);
+if(!p&&!on&&at===0&&left===st[0].s)open(...firstOpen());else{lists();paint()}}catch{}})();
+}
+</script>
+</body></html>
