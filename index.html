@@ -165,6 +165,7 @@ dialog::backdrop{background:#0006}
 .tm input{font:inherit;font-size:20px;color:inherit;background:none;border:2px solid var(--line);border-radius:12px;padding:8px 12px;min-height:48px}
 #rem .add{display:grid;place-items:center;width:100%;min-height:56px;margin-top:12px;border-radius:28px;font-weight:600;font-size:18px;text-decoration:none;border:2px solid var(--ink);color:var(--ink)}
 #rem .add.main{background:var(--ink);color:var(--bg)}
+#rgl{margin-top:20px}#rgo{display:flex;flex-wrap:wrap;gap:8px}#rgo .add{flex:1 0 72px;width:auto;min-height:48px;margin-top:8px}
 #rem .off{opacity:.35;pointer-events:none}
 #rmsg{margin-top:12px;min-height:25px}
 </style>
@@ -172,7 +173,7 @@ dialog::backdrop{background:#0006}
 <div id="days"></div>
 <label class="tm" for="rt">Time<input type="time" id="rt"></label>
 <button class="add main" id="rics">Add to phone calendar</button>
-<a class="add" id="rgo" target="_blank" rel="noopener">Google Calendar</a>
+<p id="rgl">Google Calendar, one tap per day</p><div id="rgo"></div>
 <p class="soft" id="rmsg" role="status"></p></dialog>
 
 <dialog id="st" aria-labelledby="sn"><div class="dh"><span id="sof"></span><button id="sx">Close</button></div>
@@ -312,16 +313,18 @@ gym();document.addEventListener('visibilitychange',gym);
 let rem=load('rem');if(!rem||!Array.isArray(rem.days)||!/^\d\d:\d\d$/.test(rem.time))rem={days:[1,4],time:'19:00'};
 const DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],BY=['MO','TU','WE','TH','FR','SA','SU'],two=n=>String(n).padStart(2,'0');
 const stamp=d=>`${d.getFullYear()}${two(d.getMonth()+1)}${two(d.getDate())}T${two(d.getHours())}${two(d.getMinutes())}00`;
-function plan(){const[h,m]=rem.time.split(':').map(Number),d=new Date();d.setHours(h,m,0,0);while(d<=new Date()||!rem.days.includes((d.getDay()+6)%7)){d.setDate(d.getDate()+1);d.setHours(h,m,0,0)}
-return{a:stamp(d),b:stamp(new Date(+d+18e5)),r:'RRULE:FREQ=WEEKLY;BYDAY='+[...rem.days].sort().map(i=>BY[i]).join(',')}}
+function plan(i){const[h,m]=rem.time.split(':').map(Number),d=new Date();d.setHours(h,m,0,0);while(d<=new Date()||(d.getDay()+6)%7!==i){d.setDate(d.getDate()+1);d.setHours(h,m,0,0)}
+return{a:stamp(d),b:stamp(new Date(+d+18e5)),r:'RRULE:FREQ=WEEKLY;BYDAY='+BY[i]}}
+const chosen=()=>[...rem.days].sort((a,b)=>a-b);
 const SITE='https://hercules-sg.netlify.app';
-const ics=()=>{const p=plan();return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Hercules//Reminders//EN','BEGIN:VEVENT','UID:hercules-'+Date.now()+'@hercules-sg.netlify.app','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),'DTSTART:'+p.a,'DTEND:'+p.b,p.r,'SUMMARY:Hercules workout','DESCRIPTION:Open '+SITE,'URL:'+SITE,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Time for Hercules','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n')};
-function rdraw(){$('days').innerHTML=DN.map((d,i)=>`<button id="r${i}" data-i="${i}" aria-pressed="${rem.days.includes(i)}">${d}</button>`).join('');$('rt').value=rem.time;const ok=rem.days.length>0;$('rics').classList.toggle('off',!ok);$('rics').disabled=!ok;$('rgo').classList.toggle('off',!ok);
-if(ok){const p=plan();let z='';try{z='&ctz='+encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone)}catch{}$('rgo').href=`https://calendar.google.com/calendar/render?action=TEMPLATE&text=Hercules%20workout&dates=${p.a}/${p.b}&recur=${encodeURIComponent(p.r)}&details=${encodeURIComponent(SITE)}${z}`}else $('rgo').removeAttribute('href');
+const ics=()=>{const now=new Date().toISOString().replace(/[-:]|\.\d+/g,'');return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Hercules//Reminders//EN',...chosen().flatMap(i=>{const p=plan(i);return['BEGIN:VEVENT','UID:hercules-'+BY[i]+'-'+Date.now()+'@hercules-sg.netlify.app','DTSTAMP:'+now,'DTSTART:'+p.a,'DTEND:'+p.b,p.r,'SUMMARY:Hercules workout','DESCRIPTION:Open '+SITE,'URL:'+SITE,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Time for Hercules','TRIGGER:PT0M','END:VALARM','END:VEVENT']}),'END:VCALENDAR',''].join('\r\n')};
+function rdraw(){$('days').innerHTML=DN.map((d,i)=>`<button id="r${i}" data-i="${i}" aria-pressed="${rem.days.includes(i)}">${d}</button>`).join('');$('rt').value=rem.time;const ok=rem.days.length>0;$('rics').classList.toggle('off',!ok);$('rics').disabled=!ok;$('rgl').hidden=!ok;
+let z='';try{z='&ctz='+encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone)}catch{}
+$('rgo').innerHTML=chosen().map(i=>{const p=plan(i);return `<a class="add" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Hercules%20workout&amp;dates=${p.a}/${p.b}&amp;recur=${encodeURIComponent(p.r)}&amp;details=${encodeURIComponent(SITE)}${z.replace('&','&amp;')}">${DN[i]}</a>`}).join('');
 $('rmsg').textContent=ok?'':'Pick a day.'}
 $('days').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const i=+b.dataset.i;rem.days=rem.days.includes(i)?rem.days.filter(x=>x!==i):[...rem.days,i];store('rem',rem);rdraw();$(b.id).focus()};
 $('rt').onchange=()=>{if($('rt').value){rem.time=$('rt').value.slice(0,5);store('rem',rem)}rdraw()};
-$('rics').onclick=async()=>{const t=ics();try{if(window.claude?.use){const d=await window.claude.use('downloads');if(!d)throw 0;await d.save({filename:'hercules-reminder.ics',data:t})}else{const u=URL.createObjectURL(new Blob([t],{type:'text/calendar'})),a=document.createElement('a');a.href=u;a.download='hercules-reminder.ics';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}$('rmsg').textContent='Open the file, then save it to your calendar.'}catch{$('rmsg').textContent='That didn’t work. Try Google Calendar.'}};
+$('rics').onclick=async()=>{const t=ics();try{if(window.claude?.use){const d=await window.claude.use('downloads');if(!d)throw 0;await d.save({filename:'hercules-reminder.ics',data:t})}else{const u=URL.createObjectURL(new Blob([t],{type:'text/calendar'})),a=document.createElement('a');a.href=u;a.download='hercules-reminder.ics';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}$('rmsg').textContent='Open the file and add '+(rem.days.length>1?'all '+rem.days.length+' events.':'the event.')}catch{$('rmsg').textContent='That didn’t work. Try Google Calendar.'}};
 $('bell').onclick=$('bell2').onclick=()=>{rdraw();$('rem').showModal()};$('rx').onclick=()=>$('rem').close();
 
 const pos=[0,0,0,0];
