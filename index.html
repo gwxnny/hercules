@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hercules</title>
-<meta name="claude:search" content="Hercules is a minimal beginner running coach and tracker, like a couch-to-5K timer. A voice and a countdown on a running track say when to run and when to walk, and each part gets ticked off. A guided warm-up shows five moving stretches with a drawn figure. A Strength tab leads five simple moves twice a week. Food and Plan tabs cover eight weeks of runs and soft, braces-friendly dinners to buy. People can pick a colour theme or their own run and walk colours.">
+<meta name="claude:search" content="Hercules is a minimal beginner running coach and tracker, like a couch-to-5K timer. A voice and a countdown on a running track say when to run and when to walk, and each part gets ticked off. A bell adds weekly reminders to the phone calendar. A guided warm-up shows five moving stretches with a drawn figure. A Strength tab leads five simple moves twice a week. Food and Plan tabs cover eight weeks of runs and soft, braces-friendly dinners to buy. People can pick a colour theme or their own run and walk colours.">
 <meta name="description" content="A simple run and walk timer for beginners.">
 <meta property="og:title" content="Hercules"><meta property="og:description" content="A simple run and walk timer for beginners."><meta property="og:image" content="https://hercules-sg.netlify.app/icon-512.png">
 <link rel="icon" type="image/png" href="icon-180.png"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -35,7 +35,7 @@ svg{display:block}.ic{width:24px;height:24px;fill:none;stroke:currentColor;strok
 #stage{--c:var(--walk);background:var(--walk);color:var(--walkt);min-height:min(calc(100vh - 150px),720px);display:flex;flex-direction:column;padding:16px 24px 28px;transition:background .5s,color .5s}
 #stage.run{--c:var(--run);background:var(--run);color:var(--runt)}
 .top{display:flex;align-items:center;gap:4px;width:100%;max-width:600px;margin:auto;margin-top:0;margin-bottom:0}
-.top img{border-radius:12px;margin-right:8px}.name{flex:1}.top h1{font-size:22px}.name p{font-size:16px;line-height:1.3}.top button{width:48px;display:grid;place-items:center}
+.top img{border-radius:12px;margin-right:8px}.name{flex:1}.top h1{font-size:22px}.name p{font-size:16px;line-height:1.3}.top button{width:44px;display:grid;place-items:center}
 .track{position:relative;width:100%;max-width:440px;margin:auto}
 .track svg{width:100%}
 .mid{position:absolute;inset:14% 12%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
@@ -51,6 +51,7 @@ svg{display:block}.ic{width:24px;height:24px;fill:none;stroke:currentColor;strok
 <section id="stage">
 <div class="top"><img src="icon-180.png" alt="" width="48" height="48"><div class="name"><h1>Hercules</h1><p id="which"></p></div>
 <button id="sound"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500l5 4v-13l-5 4Z"/><path id="wav" d="M16 9a4.200 4.200 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/><path id="mut" d="M16.500 9.500l5 5M21.500 9.500l-5 5"/></svg></button>
+<button id="bell" aria-label="Reminders"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17h12c-1.300-1.500-1.500-3-1.500-6a4.500 4.500 0 0 0-9 0c0 3-.200 4.500-1.500 6ZM10.500 20.500h3M12 4v2.500"/></svg></button>
 <button id="look" aria-label="Colours"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500S5.500 10 5.500 14.500a6.500 6.500 0 0 0 13 0C18.500 10 12 3.500 12 3.500ZM9 15a3 3 0 0 0 3 3"/></svg></button></div>
 <div class="track"><svg viewBox="0 0 400 300" aria-hidden="true"><g id="segs"></g><circle id="dot" r="12" fill="currentColor" stroke="var(--c)" stroke-width="5"/></svg>
 <div class="mid"><div id="say" aria-live="polite"></div><div id="clock"></div><div id="next"></div></div></div>
@@ -85,6 +86,7 @@ svg{display:block}.ic{width:24px;height:24px;fill:none;stroke:currentColor;strok
 <button id="sgym">Start</button>
 <div id="gwk"><h2>This week</h2><span>Tue</span><span>Fri</span><button id="g0" class="o r" aria-label="Tuesday strength"></button><button id="g1" class="o r" aria-label="Friday strength"></button></div>
 <p class="soft">Go slowly. Stop if anything hurts.</p>
+<button id="bell2" style="padding:0;margin-top:8px;text-decoration:underline;text-underline-offset:5px">Remind me</button>
 </div></main>
 
 <main id="v2" class="view" role="tabpanel" aria-labelledby="n2" hidden>
@@ -155,6 +157,24 @@ dialog::backdrop{background:#0006}
 #st .ctl{margin-top:12px}#sgo{width:168px;height:68px;border-radius:34px;background:currentColor;font-size:23px;font-weight:600}#st .ctl #sgo{width:168px;height:68px}
 #sgo span{color:var(--walk)}
 </style>
+<style>
+#days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:16px 0}
+#days button{padding:0;border:2px solid var(--line);border-radius:12px;font-size:16px}
+#days [aria-pressed=true]{background:var(--run);border-color:var(--run);color:var(--runt)}
+.tm{display:flex;justify-content:space-between;align-items:center;min-height:56px}
+.tm input{font:inherit;font-size:20px;color:inherit;background:none;border:2px solid var(--line);border-radius:12px;padding:8px 12px;min-height:48px}
+#rem .add{display:grid;place-items:center;width:100%;min-height:56px;margin-top:12px;border-radius:28px;font-weight:600;font-size:18px;text-decoration:none;border:2px solid var(--ink);color:var(--ink)}
+#rem .add.main{background:var(--ink);color:var(--bg)}
+#rem .off{opacity:.35;pointer-events:none}
+#rmsg{margin-top:12px;min-height:25px}
+</style>
+<dialog id="rem" aria-labelledby="rh"><div class="dh"><h2 id="rh">Reminders</h2><button id="rx">Done</button></div>
+<div id="days"></div>
+<label class="tm" for="rt">Time<input type="time" id="rt"></label>
+<button class="add main" id="rics">Add to phone calendar</button>
+<a class="add" id="rgo" target="_blank" rel="noopener">Google Calendar</a>
+<p class="soft" id="rmsg" role="status"></p></dialog>
+
 <dialog id="st" aria-labelledby="sn"><div class="dh"><span id="sof"></span><button id="sx">Close</button></div>
 <svg id="fig" class="fig" viewBox="0 0 200 200" aria-hidden="true"></svg>
 <h2 id="sn"></h2><p id="cue"></p><div id="sc"></div>
@@ -287,6 +307,22 @@ for(const i of[0,1])$('g'+i).onclick=()=>gset(i,!log[gkey()]?.done?.[i]);
 $('sgym').onclick=()=>guide(GYM,()=>{const t=log[gkey()]?.done||[],d=(new Date().getDay()+6)%7;gset(t[0]||(d>=4&&!t[1])?1:0,true)},'Well done. Strength is finished.');
 $('moves').innerHTML=G.map(m=>`<li><svg class="fig" viewBox="0 0 200 200" aria-hidden="true">${sketch(m,m.k.length>1?1:0)}</svg><div><b>${m.n}</b><span class="soft">${m.r}</span></div></li>`).join('');
 gym();document.addEventListener('visibilitychange',gym);
+
+// reminders: one weekly calendar event, in the phone's own local time
+let rem=load('rem');if(!rem||!Array.isArray(rem.days)||!/^\d\d:\d\d$/.test(rem.time))rem={days:[1,4],time:'19:00'};
+const DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],BY=['MO','TU','WE','TH','FR','SA','SU'],two=n=>String(n).padStart(2,'0');
+const stamp=d=>`${d.getFullYear()}${two(d.getMonth()+1)}${two(d.getDate())}T${two(d.getHours())}${two(d.getMinutes())}00`;
+function plan(){const[h,m]=rem.time.split(':').map(Number),d=new Date();d.setHours(h,m,0,0);while(d<=new Date()||!rem.days.includes((d.getDay()+6)%7)){d.setDate(d.getDate()+1);d.setHours(h,m,0,0)}
+return{a:stamp(d),b:stamp(new Date(+d+18e5)),r:'RRULE:FREQ=WEEKLY;BYDAY='+[...rem.days].sort().map(i=>BY[i]).join(',')}}
+const SITE='https://hercules-sg.netlify.app';
+const ics=()=>{const p=plan();return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Hercules//Reminders//EN','BEGIN:VEVENT','UID:hercules-'+Date.now()+'@hercules-sg.netlify.app','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),'DTSTART:'+p.a,'DTEND:'+p.b,p.r,'SUMMARY:Hercules workout','DESCRIPTION:Open '+SITE,'URL:'+SITE,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Time for Hercules','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n')};
+function rdraw(){$('days').innerHTML=DN.map((d,i)=>`<button id="r${i}" data-i="${i}" aria-pressed="${rem.days.includes(i)}">${d}</button>`).join('');$('rt').value=rem.time;const ok=rem.days.length>0;$('rics').classList.toggle('off',!ok);$('rics').disabled=!ok;$('rgo').classList.toggle('off',!ok);
+if(ok){const p=plan();let z='';try{z='&ctz='+encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone)}catch{}$('rgo').href=`https://calendar.google.com/calendar/render?action=TEMPLATE&text=Hercules%20workout&dates=${p.a}/${p.b}&recur=${encodeURIComponent(p.r)}&details=${encodeURIComponent(SITE)}${z}`}else $('rgo').removeAttribute('href');
+$('rmsg').textContent=ok?'':'Pick a day.'}
+$('days').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const i=+b.dataset.i;rem.days=rem.days.includes(i)?rem.days.filter(x=>x!==i):[...rem.days,i];store('rem',rem);rdraw();$(b.id).focus()};
+$('rt').onchange=()=>{if($('rt').value){rem.time=$('rt').value.slice(0,5);store('rem',rem)}rdraw()};
+$('rics').onclick=async()=>{const t=ics();try{if(window.claude?.use){const d=await window.claude.use('downloads');if(!d)throw 0;await d.save({filename:'hercules-reminder.ics',data:t})}else{const u=URL.createObjectURL(new Blob([t],{type:'text/calendar'})),a=document.createElement('a');a.href=u;a.download='hercules-reminder.ics';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}$('rmsg').textContent='Open the file, then save it to your calendar.'}catch{$('rmsg').textContent='That didn’t work. Try Google Calendar.'}};
+$('bell').onclick=$('bell2').onclick=()=>{rdraw();$('rem').showModal()};$('rx').onclick=()=>$('rem').close();
 
 const pos=[0,0,0,0];
 function go(i){if(i===tab)return;pos[tab]=scrollY;$('v'+i).style.setProperty('--from',i>tab?'48px':'-48px');tab=i;for(let j=0;j<4;j++){$('v'+j).hidden=j!==i;$('n'+j).setAttribute('aria-selected',j===i);$('n'+j).tabIndex=j===i?0:-1}
