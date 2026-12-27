@@ -18,6 +18,11 @@ button:focus-visible,input:focus-visible{outline:3px solid currentColor;outline-
 svg{display:block}.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .in{max-width:600px;margin:auto;padding:36px 24px}
 .soft{color:var(--soft)}
+details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px solid var(--line)}
+summary{display:flex;justify-content:space-between;align-items:center;min-height:56px;font-weight:500;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:9px;height:9px;margin-right:6px;border:solid var(--soft);border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg);transition:transform .2s}
+details[open]>summary::after{transform:translateY(2px) rotate(225deg)}summary:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+details>p{padding-bottom:18px;color:var(--soft)}details>ul{margin:0 0 16px!important}
 .view[hidden]{display:none}.view{animation:slide .32s var(--ease)}
 @keyframes slide{from{opacity:0;transform:translateX(var(--from,0))}}
 .o{width:48px;height:48px;padding:0;display:grid;place-items:center;justify-self:center}
@@ -68,7 +73,7 @@ svg{display:block}.ic{width:24px;height:24px;fill:none;stroke:currentColor;strok
 </style>
 <div class="in"><ul id="list"></ul>
 <div class="acts"><button id="all">Tick all</button><button id="clear">Clear</button></div>
-<p class="soft" id="saved" role="status">Keep your screen on while you run.</p></div>
+<p class="soft" id="saved" role="status">Keep your screen on.</p></div>
 </main>
 
 <main id="v1" class="view" role="tabpanel" aria-labelledby="n1" hidden>
@@ -81,11 +86,11 @@ svg{display:block}.ic{width:24px;height:24px;fill:none;stroke:currentColor;strok
 #gwk{display:grid;grid-template-columns:minmax(0,1fr) 60px 60px;align-items:center;margin:28px 0 16px;text-align:center}
 #gwk h2{text-align:left;grid-row:span 2}
 </style>
-<div class="in"><h1>Strength</h1><p class="soft">Tuesday and Friday, about 8 minutes.</p>
+<div class="in"><h1>Strength</h1><p class="soft">Tue and Fri, 8 min</p>
 <ul id="moves"></ul>
 <button id="sgym">Start</button>
 <div id="gwk"><h2>This week</h2><span>Tue</span><span>Fri</span><button id="g0" class="o r" aria-label="Tuesday strength"></button><button id="g1" class="o r" aria-label="Friday strength"></button></div>
-<p class="soft">Go slowly. Stop if anything hurts.</p>
+<p class="soft">Stop if anything hurts.</p>
 <button id="bell2" style="padding:0;margin-top:8px;text-decoration:underline;text-underline-offset:5px">Remind me</button>
 </div></main>
 
@@ -108,7 +113,7 @@ svg{display:block}.ic{width:24px;height:24px;fill:none;stroke:currentColor;strok
 #bar{height:10px;border-radius:5px;background:var(--line);margin:12px 0;overflow:hidden}#bar i{display:block;height:100%;background:var(--run);border-radius:5px;transition:width .3s}
 #pick{position:relative}#pick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:16px}
 #pick:focus-within{outline:3px solid currentColor;outline-offset:2px}
-#fl{margin-top:20px}#ideas{margin-top:40px}
+#fl{margin-top:20px}#ideas{margin-top:36px;margin-bottom:12px}#tonight{background:var(--walk);color:var(--walkt);border-radius:14px;padding:14px 16px}#tonight b{font-weight:600;font-size:18px}#tonight span{display:block;font-size:16px}
 </style>
 <div class="in"><h1>Food</h1>
 <p id="eat"></p><p id="of" class="soft"></p><div id="bar"><i></i></div><p id="why" class="soft"></p>
@@ -117,12 +122,11 @@ svg{display:block}.ic{width:24px;height:24px;fill:none;stroke:currentColor;strok
 <button class="btn" id="man">Add food</button>
 <p id="fmsg" class="soft" role="status"></p>
 <ul class="rows" id="fl"></ul>
-<h2 id="ideas" style="font-size:28px">What to eat</h2><p class="soft">Buy and eat. Soft enough for braces.</p>
-<ul id="meals"></ul>
-<div class="note"><h2>Snack once or twice a day</h2><p>Banana, yogurt, soft bread, soft egg sandwich, milk, soy milk, tau huay.</p></div>
-<div class="note"><h2>Before a run</h2><p>Banana or soft bread, an hour ahead. Dinner after.</p></div>
-<div class="note"><h2>Avoid with braces</h2><p>Nuts, cereal bars, popcorn, ice, hard or sticky sweets, crispy fried food, meat on the bone, whole raw apples or carrots.</p></div>
-<div class="note"><h2>Braces just tightened</h2><p>Porridge, steamed egg, tau huay, yogurt. Follow your orthodontist’s list first.</p></div>
+<h2 id="ideas">Dinner idea</h2><div id="tonight"></div>
+<div style="margin-top:20px"><details><summary>Whole week</summary><ul id="meals"></ul></details>
+<details><summary>Snacks</summary><p>Once or twice a day: banana, yogurt, soft bread, soft egg sandwich, milk, soy milk, tau huay.</p></details>
+<details><summary>Before a run</summary><p>Banana or soft bread, an hour ahead. Dinner after.</p></details>
+<details><summary>Braces</summary><p>Avoid nuts, cereal bars, popcorn, ice, hard or sticky sweets, crispy fried food, meat on the bone, whole raw apples or carrots.</p><p>Just tightened? Porridge, steamed egg, tau huay, yogurt. Follow your orthodontist’s list first.</p></details></div>
 </div></main>
 
 <main id="v3" class="view" role="tabpanel" aria-labelledby="n3" hidden>
@@ -132,12 +136,12 @@ svg{display:block}.ic{width:24px;height:24px;fill:none;stroke:currentColor;strok
 #avg{font-size:52px;font-weight:600;line-height:1.1;margin-top:28px;font-variant-numeric:tabular-nums}
 #chart{width:100%;height:220px;margin:16px 0 8px;overflow:visible}#chart text{font-size:14px;fill:var(--soft)}
 </style>
-<div class="in"><h1>Weight</h1><p class="soft">Once a day at most. Same time each day.</p>
+<div class="in"><h1>Weight</h1>
 <form id="wf"><label for="kg">Today, kg<input class="fld" id="kg" inputmode="decimal" autocomplete="off"></label><button class="btn main">Save</button></form>
 <p id="wmsg" class="soft" role="status"></p>
 <div id="wbox" hidden><p id="avg"></p><p class="soft">7-day average</p><svg id="chart" role="img" aria-label="Weight over time"></svg>
-<p class="soft">Dots are each day. The line is the average. Daily ups and downs are normal, so follow the line.</p></div>
-<ul class="rows" id="wl"></ul>
+<details><summary>History</summary><ul class="rows" id="wl"></ul></details>
+<details><summary>How to read this</summary><p>Dots are each day. The line is the average. Daily ups and downs are normal, so follow the line. Weigh once a day at most, at the same time.</p></details></div>
 </div></main>
 
 <main id="v4" class="view" role="tabpanel" aria-labelledby="n4" hidden>
@@ -150,7 +154,7 @@ svg{display:block}.ic{width:24px;height:24px;fill:none;stroke:currentColor;strok
 </style>
 <div class="in"><h1>Plan</h1><p class="soft" id="count"></p>
 <ul id="weeks"></ul>
-<ul id="tips"><li>Go slow enough to talk.</li><li>Too hard? Repeat the week.</li><li>Chest pain or feeling faint? Stop. If it doesn’t pass, get medical help.</li></ul>
+<details><summary>Tips and safety</summary><ul id="tips"><li>Go slow enough to talk.</li><li>Too hard? Repeat the week.</li><li>Chest pain or feeling faint? Stop. If it doesn’t pass, get medical help.</li></ul></details>
 </div></main>
 
 <style>
@@ -294,7 +298,7 @@ h+=`<li><button id="lab">Stretch, 5 moves</button><button id="tst" class="o c3" 
 for(let i=0;i<st.length;){const s=st[i];if(s.n){h+=`<li><span>${s.n}, 5 min</span>${b(i,'c3')}</li>`;i++}else if(!k){h+=`<li><span>Main run</span>${b(i)}</li>`;i++}else{h+=`<li><span>${s.r}</span>${b(i)}${b(i+1)}</li>`;i+=2}}
 $('list').innerHTML=h;let c=0;
 $('weeks').innerHTML='<li class="h"><span></span>'+D.map(d=>`<span>${d}</span>`).join('')+'</li>'+W.map(([r,k,n],w)=>`<li><div><b>Week ${w+1}</b><span>${k?`Run ${r/60}, walk ${k/60} min<br>${n} times`:`Run ${r/60} min`}</span></div>${D.map((d,i)=>{const x=full(w,i);c+=x;return `<button id="d${w}-${i}" class="o r ${w===week&&i===day?'now':''}" data-w="${w}" data-d="${i}" aria-pressed="${x}" aria-label="Open week ${w+1} ${d}">${TICK}</button>`}).join('')}</li>`).join('');
-$('count').textContent=`${c} of 24 done. Tap a circle to open that run.`;if(/^[td]\d/.test(f||''))$(f)?.focus({preventScroll:true})}
+$('count').textContent=`${c} of 24 done`;if(/^[td]\d/.test(f||''))$(f)?.focus({preventScroll:true})}
 function draw(){$('which').textContent=`Week ${week+1}, ${D[day]}`;track();lists();paint()}
 function stop(){on=false;hold(false)}
 function open(w,d,p){stop();week=w;day=d;st=mk(w);const t=ticks();at=st.findIndex((_,i)=>!t[i]);if(at<0)at=st.length;left=st[at]?.s||0;if(p&&p.at>=0&&p.at<=st.length){at=p.at;left=st[at]?Math.min(st[at].s,Math.max(1,+p.left||st[at].s)):0}savePos();draw()}
@@ -305,7 +309,7 @@ left-=dt;let ch=false;while(on&&left<=0){const over=left;mark(at,true);at++;ch=t
 if(ch){lists();announce();savePos()}const c=Math.ceil(left);if(c!==beat){beat=c;if(on&&c<=3&&c>0)beep(660,.12);if(c%5===0)savePos()}paint()}
 setInterval(tick,200);
 
-const meals=()=>{const n=(new Date().getDay()+6)%7;$('meals').innerHTML=M.map((m,i)=>`<li class="${i===n?'today':''}"${i===n?' aria-current="date"':''}><b>${m[0]}</b><div><b>${m[1]}</b>${m[2]?`<span>${m[2]}</span>`:''}</div></li>`).join('')};
+const meals=()=>{const n=(new Date().getDay()+6)%7;$('tonight').innerHTML=`<b>${M[n][1]}</b>${M[n][2]?`<span>${M[n][2]}</span>`:''}`;$('meals').innerHTML=M.map((m,i)=>`<li class="${i===n?'today':''}"${i===n?' aria-current="date"':''}><b>${m[0]}</b><div><b>${m[1]}</b>${m[2]?`<span>${m[2]}</span>`:''}</div></li>`).join('')};
 document.addEventListener('visibilitychange',()=>{meals();if(!document.hidden){tick();if(on)hold(true)}});
 
 $('go').onclick=()=>{wake();if(on){tick();stop();savePos();paint();return}if(!st[at]){open(...firstOpen());return}on=true;last=Date.now();hold(true);announce();paint()};
@@ -398,11 +402,11 @@ if(b<18.5)return{n:rd(keep+200),why:'Your weight is low for your height. Please 
 if(b<23)return{n:rd(keep),why:'Your weight is in the healthy range, so there’s no need to eat less.'};
 return{n:rd(Math.max(rest,keep-300)),why:'For slow, steady weight loss. Aim near it, not far under.'}}
 function track2(){const k0=ago(0),F=Object.keys(T2).filter(k=>k[0]==='f'&&!T2[k].del&&T2[k].date===k0).sort(),sum=F.reduce((a,k)=>a+(+T2[k].kcal||0),0),g=goal();
-$('eat').textContent=fmt(sum)+' kcal';$('of').textContent=g?`today, of about ${fmt(g.n)}`:'today';$('bar').hidden=!g;$('bar').firstChild.style.width=g?Math.min(100,sum/g.n*100)+'%':0;$('why').textContent=g?g.why:'';$('set').textContent=T2.me?'Change my details':'Work out my daily amount';
+$('eat').textContent=fmt(sum)+' kcal';$('of').textContent=g?`today, of about ${fmt(g.n)}`:'today';$('bar').hidden=!g;$('bar').firstChild.style.width=g?Math.min(100,sum/g.n*100)+'%':0;$('why').textContent=g?g.why:'';$('set').textContent=T2.me?'Change my details':'Set my daily amount';
 $('fl').innerHTML=F.map(k=>`<li><b>${esc(T2[k].name)}</b><span>${fmt(+T2[k].kcal||0)}</span><button data-k="${k}" aria-label="Remove ${esc(T2[k].name)}">×</button></li>`).join('');
 const w=weights(),last=w.at(-1);$('wbox').hidden=!last;
 $('wl').innerHTML=w.slice(-7).reverse().map(a=>`<li><b>${a.d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}</b><span>${a.kg.toFixed(1)} kg</span><button data-k="${a.k}" aria-label="Remove this weight">×</button></li>`).join('');
-if(!last)return;const now=mean(w,last.d),old=mean(w,new Date(last.d-7*864e5));$('avg').textContent=now.toFixed(1)+' kg';
+if(!last)return;const now=mean(w,last.d),old=mean(w,new Date(last.d-7*864e5));$('avg').textContent=now.toFixed(1)+' kg';$('chart').style.display=w.length>1?'':'none';
 $('wmsg').textContent=old&&w.length>=8&&old-now>old*.01?'You’re losing weight quickly. Eat a bit more, and see a doctor if it carries on.':'';chart(w)}
 function chart(w){const V=$('chart'),X=V.clientWidth;if(!X)return;const last=w.at(-1).d,s=w.filter(a=>last-a.d<60*864e5),H=220,L=40,a0=+s[0].d,span=Math.max(6*864e5,last-a0),ks=s.map(a=>a.kg);let lo=Math.floor(Math.min(...ks)-1),hi=Math.ceil(Math.max(...ks)+1);
 const x=d=>L+8+(d-a0)/span*(X-L-20),y=k=>12+(hi-k)/(hi-lo)*(H-44),mid=(lo+hi)/2,dt=d=>d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
