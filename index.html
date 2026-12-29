@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hercules</title>
-<meta name="claude:search" content="Hercules is a minimal beginner running coach and tracker, like a couch-to-5K timer. A voice and a countdown on a running track say when to run and when to walk, and each part gets ticked off. A bell adds weekly reminders to the phone calendar. A guided warm-up shows five moving stretches with a drawn figure. A Strength tab leads five simple moves twice a week. A Food tab logs meals and looks up calories in a list of common Singapore dishes, or estimates them from a photo where available, a Weight tab charts a 7-day average, and a Plan tab covers eight weeks of runs and soft, braces-friendly dinners to buy. People can pick a colour theme or their own run and walk colours.">
+<meta name="claude:search" content="Hercules is a minimal beginner running coach and tracker, like a couch-to-5K timer. A voice and a countdown on a running track say when to run and when to walk, and each part gets ticked off. A bell adds weekly reminders to the phone calendar. A guided warm-up shows five moving stretches with a drawn figure. A Strength tab leads eight simple moves twice a week. A Food tab logs meals and looks up calories in a list of common Singapore dishes, or estimates them from a photo where available, a Weight tab charts a 7-day average, and a Plan tab covers eight weeks of runs and soft, braces-friendly dinners to buy. People can pick a colour theme or their own run and walk colours.">
 <meta name="description" content="A simple run and walk timer for beginners.">
 <meta property="og:title" content="Hercules"><meta property="og:description" content="A simple run and walk timer for beginners."><meta property="og:image" content="https://hercules-sg.netlify.app/icon-512.png">
 <link rel="icon" type="image/png" href="icon-180.png"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -86,7 +86,7 @@ details>p{padding-bottom:18px;color:var(--soft)}details>ul{margin:0 0 16px!impor
 #gwk{display:grid;grid-template-columns:minmax(0,1fr) 60px 60px;align-items:center;margin:28px 0 16px;text-align:center}
 #gwk h2{text-align:left;grid-row:span 2}
 </style>
-<div class="in"><h1>Strength</h1><p class="soft">Tue and Fri, 8 min</p>
+<div class="in"><h1>Strength</h1><p class="soft">Tue and Fri, 13 min. Bring 2 small water bottles.</p>
 <ul id="moves"></ul>
 <button id="sgym">Start</button>
 <div id="gwk"><h2>This week</h2><span>Tue</span><span>Fri</span><button id="g0" class="o r" aria-label="Tuesday strength"></button><button id="g1" class="o r" aria-label="Friday strength"></button></div>
@@ -208,6 +208,15 @@ dialog::backdrop{background:#0006}
 #rem .off{opacity:.35;pointer-events:none}
 #rmsg{margin-top:12px;min-height:25px}
 </style>
+<style>
+.sw{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:60px;padding:0;border-bottom:1px solid var(--line);text-align:left;font-size:18px}
+.sw i{flex:none;width:52px;height:32px;border-radius:16px;background:var(--line);padding:4px;transition:background .2s}.sw i::after{content:"";display:block;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0005;transition:transform .2s}
+.sw[aria-checked=true] i{background:var(--run)}.sw[aria-checked=true] i::after{transform:translateX(20px)}
+</style>
+<dialog id="snds" aria-labelledby="sdh"><div class="dh"><h2 id="sdh">Sound</h2><button id="sdx">Done</button></div>
+<button class="sw" id="svo" role="switch">Voice<i></i></button><button class="sw" id="smx" role="switch">Play over my music<i></i></button>
+<button class="btn" id="stt">Test</button><p class="soft" id="smsg" style="margin-top:14px"></p></dialog>
+
 <dialog id="rem" aria-labelledby="rh"><div class="dh"><h2 id="rh">Reminders</h2><button id="rx">Done</button></div>
 <div id="days"></div>
 <label class="tm" for="rt">Time<input type="time" id="rt"></label>
@@ -277,15 +286,25 @@ const savePos=()=>store('pos',{week,day,at,left});
 function beep(f,d){if(!sound||!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.35,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch{}}
 // Voice: recorded clips in voice.mp3, laid onto one silent tape as long as the session, so the phone plays it like a song.
 // Every mp3 frame is 108 bytes and 36 ms (24 kbit/s, 16 kHz), so clips can be placed by frame. VO = text: [first frame, frames]
-const VO=/*VOICE*/{"quiet":[5,1],"tick":[16,8],"Sound on.":[24,37],"Keep running.":[61,36],"Keep walking.":[97,38],"Halfway there.":[135,41],"5 minutes left.":[176,45],"1 minute left.":[221,40],"Other leg.":[261,33],"Well done. You finished today’s run.":[294,73],"Nice. Now tap start for your warm-up walk.":[367,90],"Well done. Strength is finished.":[457,65],"Warm up. Walk for 5 minutes.":[522,75],"Run for 1 minute.":[597,49],"Walk for 2 minutes.":[646,53],"Cool down. Walk for 5 minutes.":[699,76],"Walk for 1 minute 30 seconds.":[775,78],"Run for 2 minutes.":[853,54],"Run for 3 minutes.":[907,55],"Run for 5 minutes.":[962,56],"Run for 8 minutes.":[1018,52],"Run for 10 minutes.":[1070,52],"Walk for 1 minute.":[1122,47],"Run for 20 minutes.":[1169,58],"Run for 22 minutes.":[1227,68],"Run for 24 minutes.":[1295,62],"Run for 26 minutes.":[1357,68],"Run for 28 minutes.":[1425,64],"Run for 25 minutes.":[1489,67],"Run for 30 minutes.":[1556,58],"Run for 33 minutes.":[1614,67],"Run for 36 minutes.":[1681,68],"Run for 40 minutes.":[1749,60],"March on the spot. Lift your knees. Swing your arms.":[1809,106],"Ankle circles. Lift one foot and circle it.":[1915,92],"Leg swings. Hold a wall. Swing one leg gently.":[2007,110],"Half squats. Sit back a little, then stand.":[2117,97],"Heel kicks. Kick your heels up behind you.":[2214,94],"Half squats. Sit back a little, then stand. 10 times.":[2308,121],"Rest. Next: wall push-ups":[2429,71],"Wall push-ups. Lean in, then push away. 8 times.":[2500,114],"Rest. Next: calf raises":[2614,74],"Calf raises. Hold a wall. Rise onto your toes. 12 times.":[2688,133],"Rest. Next: glute bridges":[2821,74],"Glute bridges. Lie on your back. Lift your hips. 10 times.":[2895,117],"Rest. Next: knee plank":[3012,72],"Knee plank. On elbows and knees. Back straight.":[3084,95],"Rest. Next: half squats":[3179,70]}/*END*/,FB=108,FT=.036,player=new Audio();let clips=null,live=false,rolled=0,retry=0,url='',utter;
-player.preload='auto';fetch('voice.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{clips=new Uint8Array(b)}).catch(()=>{});
-function roll(cues,total){if(!clips||!VO.quiet)return live=false;const n=Math.ceil(total/FT),u=new Uint8Array(n*FB),q=VO.quiet[0]*FB;u.set(clips.subarray(q,q+FB));for(let f=FB;f<u.length;f*=2)u.copyWithin(f,0,Math.min(f,u.length-f));
-for(const[t,k]of cues){const v=VO[k],o=Math.round(t/FT)*FB;if(v&&o<u.length)u.set(clips.subarray(v[0]*FB,(v[0]+v[1])*FB).subarray(0,u.length-o),o)}
+const VO=/*VOICE*/{"quiet":[5,1],"tick":[16,8],"Sound on.":[24,37],"Keep running.":[61,36],"Keep walking.":[97,38],"Halfway there.":[135,41],"5 minutes left.":[176,45],"1 minute left.":[221,40],"Other leg.":[261,33],"Well done. You finished today’s run.":[294,73],"Nice. Now tap start for your warm-up walk.":[367,90],"Well done. Strength is finished.":[457,65],"Warm up. Walk for 5 minutes.":[522,75],"Run for 1 minute.":[597,49],"Walk for 2 minutes.":[646,53],"Cool down. Walk for 5 minutes.":[699,76],"Walk for 1 minute 30 seconds.":[775,78],"Run for 2 minutes.":[853,54],"Run for 3 minutes.":[907,55],"Run for 5 minutes.":[962,56],"Run for 8 minutes.":[1018,52],"Run for 10 minutes.":[1070,52],"Walk for 1 minute.":[1122,47],"Run for 20 minutes.":[1169,58],"Run for 22 minutes.":[1227,68],"Run for 24 minutes.":[1295,62],"Run for 26 minutes.":[1357,68],"Run for 28 minutes.":[1425,64],"Run for 25 minutes.":[1489,67],"Run for 30 minutes.":[1556,58],"Run for 33 minutes.":[1614,67],"Run for 36 minutes.":[1681,68],"Run for 40 minutes.":[1749,60],"March on the spot. Lift your knees. Swing your arms.":[1809,106],"Ankle circles. Lift one foot and circle it.":[1915,92],"Leg swings. Hold a wall. Swing one leg gently.":[2007,110],"Half squats. Sit back a little, then stand.":[2117,97],"Heel kicks. Kick your heels up behind you.":[2214,94],"Half squats. Sit back a little, then stand. 10 times.":[2308,121],"Rest. Next: overhead press":[2429,81],"Overhead press. Bottles at your shoulders. Push up, lower slowly. 10 times.":[2510,163],"Rest. Next: wall push-ups":[2673,71],"Wall push-ups. Lean in, then push away. 8 times.":[2744,114],"Rest. Next: bicep curls":[2858,77],"Bicep curls. Elbows still. Curl up, lower slowly. 10 times.":[2935,142],"Rest. Next: calf raises":[3077,74],"Calf raises. Hold a wall. Rise onto your toes. 12 times.":[3151,133],"Rest. Next: tricep kickbacks":[3284,83],"Tricep kickbacks. Lean forward. Push the bottles back. 10 times.":[3367,139],"Rest. Next: glute bridges":[3506,74],"Glute bridges. Lie on your back. Lift your hips. 10 times.":[3580,117],"Rest. Next: knee plank":[3697,72],"Knee plank. On elbows and knees. Back straight.":[3769,95],"Rest. Next: half squats":[3864,70]}/*END*/,FB=108,FT=.036,player=new Audio();let clips=null,live=false,rolled=0,retry=0,url='',utter;
+player.preload='auto';fetch('voice.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{clips=new Uint8Array(b);return unpack(b)}).catch(()=>{});
+// Two ways to play. mix: Web Audio, which phones layer over other apps' music. Otherwise one long tape, which pauses music but is sturdier
+let mix=load('mix')!==false,pcm=null,vol=null,nodes=[],t0=0;
+const level=()=>{player.muted=!sound;if(vol)vol.gain.value=sound?1.7:0};
+async function unpack(b){const O=window.OfflineAudioContext||window.webkitOfflineAudioContext;for(const hz of[16000,44100])try{const c=new O(1,1,hz);pcm=await new Promise((y,n)=>{const p=c.decodeAudioData(b.slice(0),y,n);p?.catch?.(n)});return}catch{}}
+function layer(cues){quiet();if(!ac||ac.state==='closed')return false;try{ac.resume()}catch{}
+vol=ac.createGain();const cap=ac.createDynamicsCompressor();cap.threshold.value=-8;cap.ratio.value=12;vol.connect(cap).connect(ac.destination);level();t0=ac.currentTime+.08;
+for(const[t,k]of cues){const v=VO[k];if(!v||t<0)continue;const n=ac.createBufferSource();n.buffer=pcm;n.connect(vol);n.start(t0+t,v[0]*FT+.02,v[1]*FT+.03);nodes.push(n)}
+live=true;rolled=retry=Date.now();return true}
+const quiet=()=>{for(const n of nodes)try{n.stop()}catch{}nodes=[]};
+const lost=now=>mix&&pcm?ac.state!=='running'||Math.abs(ac.currentTime-t0-(now-rolled)/1000)>2:player.paused||Math.abs(player.currentTime-(now-rolled)/1000)>2;
+function roll(cues,total){if(mix&&pcm&&layer(cues))return true;quiet();if(!clips||!VO.quiet)return live=false;const n=Math.ceil(Math.max(2,total)/FT),u=new Uint8Array(n*FB),q=VO.quiet[0]*FB;u.set(clips.subarray(q,q+FB));for(let f=FB;f<u.length;f*=2)u.copyWithin(f,0,Math.min(f,u.length-f));
+for(const[t,k]of cues){const v=VO[k],o=Math.round(t/FT)*FB;if(v&&o>=0&&o<u.length)u.set(clips.subarray(v[0]*FB,(v[0]+v[1])*FB).subarray(0,u.length-o),o)}
 if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob([u],{type:'audio/mpeg'}));player.src=url;player.muted=!sound;live=true;rolled=retry=Date.now();
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
 try{navigator.mediaSession.metadata=new MediaMetadata({title:'Hercules',artist:'Run'})}catch{}
 const mine=url;player.play().catch(e=>{if(mine===url&&e.name!=='AbortError')live=false});return true}
-const hush=()=>{live=false;player.pause()};
+const hush=()=>{live=false;quiet();player.pause()};
 // the phone's own voice, only if the recording can't load. A short wait after cancel(), as iPhones drop speech that follows it at once
 function voice(t){if(!sound)return;if(clips&&VO[t]){roll([[0,t]],VO[t][1]*FT+.3);live=false;return}
 try{const y=speechSynthesis,go=()=>{utter=new SpeechSynthesisUtterance(t);utter.lang='en-US';const v=y.getVoices().find(v=>/^en/i.test(v.lang));if(v)utter.voice=v;y.resume();y.speak(utter)};if(y.speaking||y.pending){y.cancel();setTimeout(go,150)}else go()}catch{}}
@@ -294,7 +313,9 @@ function runTape(){const s0=st[at];if(!s0)return false;const c=[];let t=left-s0.
 if(t<-1)c.push([0,s.k==='run'?'Keep running.':'Keep walking.']);else c.push([Math.max(0,t),cue(s)]);
 if(s.k==='run'){if(s.s>=600)add(t+s.s/2,'Halfway there.');if(s.s>=900)add(e-300,'5 minutes left.');if(s.s>=300)add(e-60,'1 minute left.')}
 for(const x of[3,2,1])add(e-x,'tick');t=e}c.push([t,BYE]);return roll(c,t+5)}
-function wake(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}}
+// a fresh context on each tap: iPhones can leave an old one silent after the app was in the background
+function wake(force){try{if(navigator.audioSession)navigator.audioSession.type=mix?'ambient':'playback'}catch{}
+try{if(ac&&!live&&(mix||force)){ac.close();ac=null}ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}}
 async function hold(v){try{if(v)lock=await navigator.wakeLock.request('screen');else{await lock?.release();lock=null}}catch{}}
 function announce(){const s=st[at];if(live)return;if(!s){voice(BYE);beep(880,.8);return}beep(s.k==='run'?880:520,.5);try{navigator.vibrate?.(s.k==='run'?[200,100,200]:400)}catch{}voice(cue(s))}
 
@@ -327,7 +348,7 @@ function firstOpen(){for(let w=0;w<WK;w++)for(let d=0;d<3;d++)if(!full(w,d))retu
 function move(i){at=Math.max(0,Math.min(st.length,i));left=st[at]?.s||0;if(!st[at])stop();savePos();lists();paint()}
 function tick(){if(!on)return;const now=Date.now(),dt=(now-last)/1000;last=now;if(dt>3600){stop();paint();return}
 left-=dt;let ch=false;while(on&&left<=0){const over=left;mark(at,true);at++;ch=true;if(!st[at]){left=0;stop(true)}else left=st[at].s+over}
-if(ch){lists();announce();savePos()}const c=Math.ceil(left);if(c!==beat){beat=c;if(on&&!live&&c<=3&&c>0)beep(660,.12);if(c%5===0)savePos();if(on&&live&&!document.hidden&&now-retry>5000&&(player.paused||Math.abs(player.currentTime-(now-rolled)/1000)>2)){retry=now;runTape()}}paint()}
+if(ch){lists();announce();savePos()}const c=Math.ceil(left);if(c!==beat){beat=c;if(on&&!live&&c<=3&&c>0)beep(660,.12);if(c%5===0)savePos();if(on&&live&&!document.hidden&&now-retry>5000&&lost(now)){retry=now;runTape()}}paint()}
 setInterval(tick,200);
 
 const meals=()=>{const n=(new Date().getDay()+6)%7;$('tonight').innerHTML=`<b>${M[n][1]}</b>${M[n][2]?`<span>${M[n][2]}</span>`:''}`;$('meals').innerHTML=M.map((m,i)=>`<li class="${i===n?'today':''}"${i===n?' aria-current="date"':''}><b>${m[0]}</b><div><b>${m[1]}</b>${m[2]?`<span>${m[2]}</span>`:''}</div></li>`).join('')};
@@ -336,8 +357,14 @@ document.addEventListener('visibilitychange',()=>{meals();if(!document.hidden){t
 $('go').onclick=()=>{wake();if(on){tick();stop();savePos();paint();return}if(!st[at]){open(...firstOpen());return}on=true;last=Date.now();hold(true);if(!runTape())announce();paint()};
 $('skip').onclick=()=>{move(at+1);if(on&&!runTape())announce()};
 $('back').onclick=()=>{const s=st[at];move(s&&s.s-left>3?at:at-1);if(on&&!runTape())announce()};
-const snd=()=>{$('sound').setAttribute('aria-label','Sound');$('sound').setAttribute('aria-pressed',sound);$('wav').style.display=sound?'':'none';$('mut').style.display=sound?'none':''};
-$('sound').onclick=()=>{sound=!sound;store('sound',sound);player.muted=!sound;if(sound){wake();if(!live)voice('Sound on.')}else try{speechSynthesis.cancel()}catch{}snd()};
+const snd=()=>{$('sound').setAttribute('aria-label','Sound');$('wav').style.display=sound?'':'none';$('mut').style.display=sound?'none':'';$('svo').setAttribute('aria-checked',sound);$('smx').setAttribute('aria-checked',mix);$('stt').disabled=!sound;$('smsg').textContent=mix?'Start your music first, then come back here. Silent mode off, screen on.':'Your music will pause.'};
+$('sound').onclick=()=>{snd();$('snds').showModal()};$('sdx').onclick=()=>$('snds').close();
+// after a visit to another app the sound may need a tap to come back
+addEventListener('pointerdown',()=>{if((on||son)&&live&&mix&&ac&&ac.state!=='running'){hush();wake();retape()}},true);
+const retape=()=>{if($('st').open){if(son)guideTape()}else if(on)runTape()};
+$('svo').onclick=()=>{sound=!sound;store('sound',sound);level();if(!sound)try{speechSynthesis.cancel()}catch{}snd()};
+$('smx').onclick=()=>{const was=live;hush();mix=!mix;store('mix',mix);wake(true);if(was)retape();snd()};
+$('stt').onclick=()=>{if(live)return;wake();voice('Sound on.')};
 $('list').onclick=e=>{if(e.target.closest('#lab')){stretch();return}if(e.target.closest('#tst')){setStretch(!log[key()]?.stretch);lists();$('tst').focus();paint();return}const b=e.target.closest('[data-i]');if(!b)return;mark(+b.dataset.i,!ticks()[b.dataset.i]);lists();paint()};
 $('all').onclick=()=>{setTicks(st.map(()=>true));move(st.length)};
 let sure=0;const calm=()=>{clearTimeout(sure);sure=0;$('clear').textContent='Clear'};
@@ -358,17 +385,20 @@ const S=[{n:'March on the spot',q:'Lift your knees. Swing your arms.',k:[up,{},f
 {n:'Half squats',q:'Sit back a little, then stand.',k:squat,p:3,s:30},
 {n:'Heel kicks',q:'Kick your heels up behind you.',k:[kick,{},flip(kick),{}],p:1.4,s:30}].map((m,i)=>({...m,o:`${i+1} of 5`}));
 const G=[{n:'Half squats',r:'10 times',q:'Sit back a little, then stand.',k:squat,p:3,s:30,v:1},
+{n:'Overhead press',r:'10 times',q:'Bottles at your shoulders. Push up, lower slowly.',k:[both({e1:[114,82],a1:[120,58]}),both({e1:[116,42],a1:[119,16]})],p:3,s:30,v:1,b:1},
 {n:'Wall push-ups',r:'8 times',q:'Lean in, then push away.',k:[both({c:[107,36],n:[102,58],h:[92,107],k1:[84,144],f1:[76,182],t1:[89,182],e1:[128,66],a1:[154,70]}),both({c:[138,47],n:[129,67],h:[108,113],k1:[92,147],f1:[76,182],t1:[89,182],e1:[136,92],a1:[154,70]})],p:3.7,s:30,w:163,v:1},
+{n:'Bicep curls',r:'10 times',q:'Elbows still. Curl up, lower slowly.',k:[both({e1:[98,84],a1:[106,109]}),both({e1:[98,84],a1:[120,66]})],p:3,s:30,v:1,b:1},
 {n:'Calf raises',r:'12 times',q:'Hold a wall. Rise onto your toes.',k:[{...hold1},{...both({c:[103,22],n:[100,44],h:[100,94],k1:[100,133],f1:[100,170],e1:[92,68],a1:[100,90]}),e2:[82,70],a2:[62,86]}],p:2.5,s:30,w:56,v:1},
+{n:'Tricep kickbacks',r:'10 times',q:'Lean forward. Push the bottles back.',k:[both({c:[146,60],n:[128,74],h:[92,112],k1:[104,147],f1:[96,182],t1:[109,182],e1:[102,82],a1:[108,107]}),both({c:[146,60],n:[128,74],h:[92,112],k1:[104,147],f1:[96,182],t1:[109,182],e1:[102,82],a1:[77,80]})],p:3,s:30,v:1,b:1},
 {n:'Glute bridges',r:'10 times',q:'Lie on your back. Lift your hips.',k:[both({...lie,h:[102,180]}),both({...lie,h:[98,150],k1:[138,140]})],p:3,s:30,v:1},
 {n:'Knee plank',r:'15 seconds',q:'On elbows and knees. Back straight.',k:[both({c:[160,128],n:[138,138],h:[94,161],k1:[54,181],f1:[30,168],t1:[24,157],e1:[138,182],a1:[160,182]})],p:3,s:15}];
-const GYM=[];for(const x of[1,2])G.forEach((m,i)=>{GYM.push({...m,q:m.v?m.q+' '+m.r+'.':m.q,o:`Round ${x} of 2`});if(x<2||i<4)GYM.push({n:'Rest',q:'Next: '+G[(i+1)%5].n.toLowerCase(),k:[{}],p:3,s:20,o:`Round ${x} of 2`})});
+const GYM=[];for(const x of[1,2])G.forEach((m,i)=>{GYM.push({...m,q:m.v?m.q+' '+m.r+'.':m.q,o:`Round ${x} of 2`});if(x<2||i<G.length-1)GYM.push({n:'Rest',q:'Next: '+G[(i+1)%G.length].n.toLowerCase(),k:[{}],p:3,s:20,o:`Round ${x} of 2`})});
 let Q=S,fin=null,bye='',si=0,sl=30,son=false,sla=0,sb=0,clk=0;
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function sketch(m,u){const K=m.k,i=Math.floor(u)%K.length,q=(1-Math.cos((u%1)*Math.PI))/2,p={};
 for(const k in B){const a=K[i][k]||B[k],b=K[(i+1)%K.length][k]||B[k];p[k]=(a[0]+(b[0]-a[0])*q).toFixed(1)+' '+(a[1]+(b[1]-a[1])*q).toFixed(1)}
 const[cx,cy]=p.c.split(' '),L=(...a)=>'M'+a.map(k=>p[k]).join('L');
-return `<path class="g" d="M16 190H184${m.w?`M${m.w} 190V30`:''}"/><path class="far" d="${L('n','e2','a2')}${L('h','k2','f2','t2')}"/><path d="${L('n','h','k1','f1','t1')}${L('n','e1','a1')}"/><circle cx="${cx}" cy="${cy}" r="13" fill="currentColor" stroke="none"/>`}
+return `<path class="g" d="M16 190H184${m.w?`M${m.w} 190V30`:''}"/><path class="far" d="${L('n','e2','a2')}${L('h','k2','f2','t2')}"/><path d="${L('n','h','k1','f1','t1')}${L('n','e1','a1')}"/><circle cx="${cx}" cy="${cy}" r="13" fill="currentColor" stroke="none"/>${m.b?`<path d="M${p.a1}m-9 0h18" stroke="var(--run)" stroke-width="15"/>`:''}`}
 const figure=()=>{const m=Q[si];$('fig').innerHTML=sketch(m,still?m.k.length>1?1:0:clk/m.p*m.k.length)};
 function spaint(){const m=Q[si];$('sof').textContent=m.o;$('sn').textContent=m.n;$('cue').textContent=m.sw&&sl<=m.s/2?'Now the other leg.':m.q;$('sc').textContent=Math.ceil(sl);$('sgo').firstChild.textContent=son?'Pause':sl<m.s||si?'Resume':'Start';$('sb').disabled=si===0&&sl===m.s}
 const says=m=>m.n+'. '+m.q;
@@ -378,7 +408,7 @@ let done=false;
 function sset(i,auto){if(i>=Q.length){fin();if(!auto)hush();if(!live)voice(bye);done=true;$('st').close();return}si=Math.max(0,i);sl=Q[si].s;clk=0;sb=0;if(son&&(auto||!guideTape()))ssay();spaint();figure()}
 function guide(list,done,words){stop();savePos();paint();Q=list;fin=done;bye=words;son=false;sset(0);$('st').showModal();let pt=performance.now();const f=t=>{if(!$('st').open)return;clk+=Math.max(0,Math.min(.1,(t-pt)/1000));pt=t;if(!still)figure();requestAnimationFrame(f)};requestAnimationFrame(f)}
 const STBYE='Nice. Now tap start for your warm-up walk.',GBYE='Well done. Strength is finished.',stretch=()=>guide(S,()=>setStretch(true),STBYE);
-setInterval(()=>{if(!son)return;const n=Date.now(),b=sl,m=Q[si];sl-=(n-sla)/1000;sla=n;if(m.sw&&b>m.s/2&&sl<=m.s/2&&!live){beep(660,.2);voice('Other leg.')}const c=Math.ceil(sl);if(c!==sb){sb=c;if(!live&&c<=3&&c>0)beep(660,.12)}if(sl<=0){while(sl<=0&&son){const o=sl;sset(si+1,true);if(!son||!$('st').open)break;sl+=o}}else spaint()},200);
+setInterval(()=>{if(!son)return;const n=Date.now(),b=sl,m=Q[si];sl-=(n-sla)/1000;sla=n;if(m.sw&&b>m.s/2&&sl<=m.s/2&&!live){beep(660,.2);voice('Other leg.')}const c=Math.ceil(sl);if(c!==sb){sb=c;if(!live&&c<=3&&c>0)beep(660,.12)}if(sl<=0){while(sl<=0&&son){const o=sl;sset(si+1,true);if(!son||!$('st').open)break;sl+=o}}else{if(live&&!document.hidden&&n-retry>5000&&lost(n)){retry=n;guideTape()}spaint()}},200);
 for(const[a,v]of[['play',false],['pause',true]])try{navigator.mediaSession.setActionHandler(a,()=>{if($('st').open){if(son===v)$('sgo').click()}else if(on===v)$('go').click()})}catch{}
 $('pre').onclick=stretch;$('sx').onclick=()=>$('st').close();$('st').onclose=()=>{son=false;if(!done)hush();done=false;hold(false);lists();paint();gym()};
 $('sgo').onclick=()=>{wake();son=!son;sla=Date.now();hold(son);if(!son)hush();else if(!guideTape()&&sl===Q[si].s)ssay();spaint()};
