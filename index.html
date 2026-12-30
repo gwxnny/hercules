@@ -115,7 +115,12 @@ details>p{padding-bottom:18px;color:var(--soft)}details>ul{margin:0 0 16px!impor
 #pick:focus-within{outline:3px solid currentColor;outline-offset:2px}
 #fl{margin-top:20px}#ideas{margin-top:36px;margin-bottom:12px}#tonight{background:var(--walk);color:var(--walkt);border-radius:14px;padding:14px 16px}#tonight b{font-weight:600;font-size:18px}#tonight span{display:block;font-size:16px}
 </style>
+<style>
+.day{display:flex;align-items:center;justify-content:space-between;margin:12px -12px 0}.day button{width:48px;display:grid;place-items:center}.day button:disabled{opacity:.25;cursor:default}.day b{font-weight:600;font-size:18px}
+#fh button{display:grid;grid-template-columns:minmax(0,1fr) auto;width:100%;min-height:52px;align-items:center;text-align:left;padding:0;border-top:1px solid var(--line)}
+</style>
 <div class="in"><h1>Food</h1>
+<div class="day" data-w="f"><button data-s="1" aria-label="Day before"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b id="dlf" aria-live="polite"></b><button data-s="-1" id="nxf" aria-label="Day after"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
 <p id="eat"></p><p id="of" class="soft"></p><div id="bar"><i></i></div><p id="why" class="soft"></p>
 <button class="lnk" id="set"></button>
 <label class="btn main" id="pick" hidden>Take a photo<input type="file" id="ph" accept="image/jpeg,image/png,image/webp"></label>
@@ -123,7 +128,8 @@ details>p{padding-bottom:18px;color:var(--soft)}details>ul{margin:0 0 16px!impor
 <p id="fmsg" class="soft" role="status"></p>
 <ul class="rows" id="fl"></ul>
 <h2 id="ideas">Dinner idea</h2><div id="tonight"></div>
-<div style="margin-top:20px"><details><summary>Whole week</summary><ul id="meals"></ul></details>
+<div style="margin-top:20px"><details id="fhd"><summary>Calorie history</summary><div id="fh"></div></details>
+<details><summary>Whole week</summary><ul id="meals"></ul></details>
 <details><summary>Snacks</summary><p>Once or twice a day: banana, yogurt, soft bread, soft egg sandwich, milk, soy milk, tau huay.</p></details>
 <details><summary>Before a run</summary><p>Banana or soft bread, an hour ahead. Dinner after.</p></details>
 <details><summary>Braces</summary><p>Avoid nuts, cereal bars, popcorn, ice, hard or sticky sweets, crispy fried food, meat on the bone, whole raw apples or carrots.</p><p>Just tightened? Porridge, steamed egg, tau huay, yogurt. Follow your orthodontist’s list first.</p></details></div>
@@ -131,13 +137,14 @@ details>p{padding-bottom:18px;color:var(--soft)}details>ul{margin:0 0 16px!impor
 
 <main id="v3" class="view" role="tabpanel" aria-labelledby="n3" hidden>
 <style>
-#wf{display:flex;gap:12px;align-items:end;margin:20px 0 8px}
+#wf{display:flex;gap:12px;align-items:end;margin:8px 0}
 #wf label{flex:1}#wf input{font-size:32px;font-weight:600;height:64px}#wf .btn{width:auto;min-height:64px;margin:0;padding:0 28px}
 #avg{font-size:52px;font-weight:600;line-height:1.1;margin-top:28px;font-variant-numeric:tabular-nums}
 #chart{width:100%;height:220px;margin:16px 0 8px;overflow:visible}#chart text{font-size:14px;fill:var(--soft)}
 </style>
 <div class="in"><h1>Weight</h1>
-<form id="wf"><label for="kg">Today, kg<input class="fld" id="kg" inputmode="decimal" autocomplete="off"></label><button class="btn main">Save</button></form>
+<div class="day" data-w="w"><button data-s="1" aria-label="Day before"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b id="dlw" aria-live="polite"></b><button data-s="-1" id="nxw" aria-label="Day after"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+<form id="wf"><label for="kg">Weight, kg<input class="fld" id="kg" inputmode="decimal" autocomplete="off"></label><button class="btn main">Save</button></form>
 <p id="wmsg" class="soft" role="status"></p>
 <div id="wbox" hidden><p id="avg"></p><p class="soft">7-day average</p><svg id="chart" role="img" aria-label="Weight over time"></svg>
 <details><summary>History</summary><ul class="rows" id="wl"></ul></details>
@@ -456,8 +463,15 @@ const rest=10*kg+6.25*m.cm-5*m.age+(m.sex==='m'?5:m.sex==='f'?-161:-78),keep=res
 if(b<18.5)return{n:rd(keep+200),why:'Your weight is low for your height. Please don’t cut food, and talk to a doctor.'};
 if(b<23)return{n:rd(keep),why:'Your weight is in the healthy range, so there’s no need to eat less.'};
 return{n:rd(Math.max(rest,keep-300)),why:'For slow, steady weight loss. Aim near it, not far under.'}}
-function track2(){const k0=ago(0),F=Object.keys(T2).filter(k=>k[0]==='f'&&!T2[k].del&&T2[k].date===k0).sort(),sum=F.reduce((a,k)=>a+(+T2[k].kcal||0),0),g=goal();
-$('eat').textContent=fmt(sum)+' kcal';$('of').textContent=g?`today, of about ${fmt(g.n)}`:'today';$('bar').hidden=!g;$('bar').firstChild.style.width=g?Math.min(100,sum/g.n*100)+'%':0;$('why').textContent=g?g.why:'';$('set').textContent=T2.me?'Change my details':'Set my daily amount';
+// which day the Food (f) and Weight (w) tabs show: 0 = today, 1 = yesterday
+const off={f:0,w:0},dname=k=>k===ago(0)?'Today':k===ago(1)?'Yesterday':new Date(k+'T12:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+function history(){const h={};for(const k in T2)if(k[0]==='f'&&!T2[k].del&&/^\d{4}-\d\d-\d\d$/.test(T2[k].date))h[T2[k].date]=(h[T2[k].date]||0)+(+T2[k].kcal||0);
+$('fh').innerHTML=Object.keys(h).sort().reverse().slice(0,60).map(d=>`<button data-d="${d}"><span>${dname(d)}</span><span class="soft">${fmt(h[d])} kcal</span></button>`).join('')||'<p class="soft" style="padding-bottom:16px">Nothing yet.</p>'}
+$('fh').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;off.f=Math.max(0,Math.round((new Date(ago(0)+'T12:00')-new Date(b.dataset.d+'T12:00'))/864e5));track2();scrollTo({top:0,behavior:still?'auto':'smooth'})};
+for(const e of document.querySelectorAll('.day'))e.onclick=v=>{const b=v.target.closest('[data-s]'),k=e.dataset.w;if(!b)return;off[k]=Math.max(0,Math.min(365,off[k]+ +b.dataset.s));if(k==='w')$('kg').value='';track2()};
+function track2(){const k0=ago(off.f);for(const k of['f','w']){$('dl'+k).textContent=dname(ago(off[k]));$('nx'+k).disabled=!off[k]}
+const wd=T2['b'+ago(off.w)];$('kg').placeholder=wd&&!wd.del?(+wd.kg).toFixed(1):'';history();const F=Object.keys(T2).filter(k=>k[0]==='f'&&!T2[k].del&&T2[k].date===k0).sort(),sum=F.reduce((a,k)=>a+(+T2[k].kcal||0),0),g=goal();
+$('eat').textContent=fmt(sum)+' kcal';$('of').textContent=g?`of about ${fmt(g.n)}`:'eaten';$('bar').hidden=!g;$('bar').firstChild.style.width=g?Math.min(100,sum/g.n*100)+'%':0;$('why').textContent=g?g.why:'';$('set').textContent=T2.me?'Change my details':'Set my daily amount';
 $('fl').innerHTML=F.map(k=>`<li><b>${esc(T2[k].name)}</b><span>${fmt(+T2[k].kcal||0)}</span><button data-k="${k}" aria-label="Remove ${esc(T2[k].name)}">×</button></li>`).join('');
 const w=weights(),last=w.at(-1);$('wbox').hidden=!last;
 $('wl').innerHTML=w.slice(-7).reverse().map(a=>`<li><b>${a.d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}</b><span>${a.kg.toFixed(1)} kg</span><button data-k="${a.k}" aria-label="Remove this weight">×</button></li>`).join('');
@@ -467,7 +481,7 @@ function chart(w){const V=$('chart'),X=V.clientWidth;if(!X)return;const last=w.a
 const x=d=>L+8+(d-a0)/span*(X-L-20),y=k=>12+(hi-k)/(hi-lo)*(H-44),mid=(lo+hi)/2,dt=d=>d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
 V.innerHTML=[lo,mid,hi].map(k=>`<path d="M${L} ${y(k)}H${X}" stroke="var(--line)"/><text x="0" y="${y(k)+5}">${k%1?k.toFixed(1):k}</text>`).join('')+s.map(a=>`<circle cx="${x(a.d)}" cy="${y(a.kg)}" r="4" fill="var(--soft)" opacity=".45"/>`).join('')+`<path d="M${s.map(a=>x(a.d).toFixed(1)+' '+y(mean(w,a.d)).toFixed(1)).join('L')}" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${x(last)}" cy="${y(mean(w,last))}" r="6" fill="var(--run)" stroke="var(--bg)" stroke-width="2"/><text x="${L+4}" y="${H-4}">${dt(s[0].d)}</text>`+(s.length>1&&x(last)>L+130?`<text x="${x(last)}" y="${H-4}" text-anchor="end" >${dt(last)}</text>`:'')}
 const wro=new ResizeObserver(()=>{const w=weights();if(w.length)chart(w)});wro.observe($('chart'));
-$('wf').onsubmit=e=>{e.preventDefault();const k=num($('kg').value);if(!(k>=25&&k<=300)){$('wmsg').textContent='Enter your weight in kg, such as 60.5.';return}const ok=put('b'+ago(0),{kg:Math.round(k*10)/10});$('kg').value='';$('kg').blur();if(!$('wmsg').textContent)$('wmsg').textContent=ok?'Saved.':'It could not be saved here.'};
+$('wf').onsubmit=e=>{e.preventDefault();const k=num($('kg').value);if(!(k>=25&&k<=300)){$('wmsg').textContent='Enter your weight in kg, such as 60.5.';return}const ok=put('b'+ago(off.w),{kg:Math.round(k*10)/10});$('kg').value='';$('kg').blur();if(!$('wmsg').textContent)$('wmsg').textContent=ok?'Saved.':'It could not be saved here.'};
 $('fl').onclick=$('wl').onclick=e=>{const b=e.target.closest('[data-k]');if(b)put(b.dataset.k,{del:true})};
 // typical servings, kcal. Mostly Health Promotion Board figures as published by food writers in 2015 and 2026; plain foods are common reference values
 const DISH=`Steamed chicken rice|475|hainanese white
@@ -560,9 +574,9 @@ function sized(){$('sz').hidden=!dish;for(const b of $('sz').children)b.setAttri
 $('an').oninput=()=>{dish=null;size=1;turn++;$('ag').disabled=false;sized();find()};
 $('hits').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const typed=$('an').value.trim();dish=DISH[b.dataset.i];size=1;$('an').value=dish.n.startsWith('Not listed')?typed||'Restaurant meal':dish.n;$('hits').innerHTML='';sized();$('ai').textContent='A typical serving. Yours may differ.'};
 $('sz').onclick=e=>{if(e.target.dataset.v){size=+e.target.dataset.v;sized()}};
-function addFood(v={}){turn++;dish=null;size=1;sized();$('ag').disabled=false;$('an').value=v.name||'';$('ak').value=v.kcal||'';if(v.name)$('hits').innerHTML='';else find();$('ai').textContent=v.note||'';$('ad').showModal()}
+function addFood(v={}){turn++;dish=null;size=1;sized();$('ag').disabled=false;$('an').value=v.name||'';$('ak').value=v.kcal||'';if(v.name)$('hits').innerHTML='';else find();$('ah').textContent=off.f?'Add to '+dname(ago(off.f)).replace('Yesterday','yesterday'):'Add food';$('ai').textContent=v.note||$('ai').textContent;$('ad').showModal()}
 $('man').onclick=()=>addFood();$('ax').onclick=()=>$('ad').close();
-$('as').onclick=()=>{const k=num($('ak').value),n=$('an').value.trim();if(!n||!(k>=0&&k<=6000)){$('ai').textContent=n?'Enter the calories as a number.':'Give it a name.';return}put('f'+Date.now(),{name:n.slice(0,80),kcal:Math.round(k),date:ago(0)});$('ad').close();$('fmsg').textContent=''};
+$('as').onclick=()=>{const k=num($('ak').value),n=$('an').value.trim();if(!n||!(k>=0&&k<=6000)){$('ai').textContent=n?'Enter the calories as a number.':'Give it a name.';return}put('f'+Date.now(),{name:n.slice(0,80),kcal:Math.round(k),date:ago(off.f)});$('ad').close();$('fmsg').textContent=''};
 let me={};const segs=()=>{for(const[i,k]of[['msex','sex'],['mact','act']])for(const b of $(i).children)b.setAttribute('aria-pressed',String(me[k])===b.dataset.v)};
 $('set').onclick=()=>{const m=T2.me||{},w=weights().at(-1);me={sex:m.sex||'x',act:m.act||1.4};$('ma').value=m.age||'';$('mc').value=m.cm||'';$('mk2').value=w?w.kg:'';$('mmsg').textContent='';segs();$('me').showModal()};
 $('msex').onclick=e=>{const v=e.target.dataset.v;if(v){me.sex=v;segs()}};$('mact').onclick=e=>{const v=e.target.dataset.v;if(v){me.act=+v;segs()}};$('mx').onclick=()=>$('me').close();
